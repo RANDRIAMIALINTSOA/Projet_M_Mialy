@@ -1,0 +1,166 @@
+Cahier des Charges - Application Mobile
+de Modération IA et Éducation aux Réseaux
+Sociaux
+
+1. Introduction
+Ce document présente le cahier des charges détaillé pour le développement d'une
+application mobile et web innovante visant à éduquer les utilisateurs des réseaux sociaux,
+en particulier Facebook, sur les bonnes pratiques de publication et à modérer le contenu
+avant sa diffusion. L'objectif est de fournir un outil préventif et éducatif, garantissant une
+utilisation plus responsable et sécurisée des plateformes sociales.
+2. Contexte et Problématique
+Les réseaux sociaux sont devenus des outils de communication essentiels. Cependant, leur
+utilisation expose les utilisateurs au cyberharcèlement, aux contenus nuisibles, aux
+atteintes à la vie privée et à la perte de preuves numériques. La problématique centrale est
+de concevoir une plateforme interactive capable d’éduquer les utilisateurs, de prévenir
+les comportements nuisibles et d’aider à conserver les preuves numériques importantes.
+3. Objectifs du Projet
+L'objectif général est de développer une plateforme numérique responsable intégrant :
+  • Un apprentissage obligatoire sur les bonnes pratiques numériques.
+  • Un accompagnement par Intelligence Artificielle (IA) avant publication.
+  • Une prévention active contre les comportements nuisibles.
+  • Une conservation sécurisée des preuves numériques.
+
+4. Parcours Utilisateur
+Le parcours utilisateur est structuré de manière progressive pour garantir l'apprentissage
+avant l'utilisation complète des fonctionnalités.
+ Étape                                           Description
+ 1. Création de compte                           L’utilisateur crée un compte ou se connecte
+                                                 à la plateforme.
+                                               L’utilisateur suit des modules éducatifs sur
+ 2. Parcours d’enseignement obligatoire        le cyberharcèlement, la protection des
+                                               données, les bonnes pratiques, la sécurité
+                                               des comptes et le comportement numérique.
+                                               L’utilisateur découvre le fonctionnement de
+ 3. Démonstration guidée                       l'application via des tests : saisie d'un texte
+                                               pour analyse IA et ajout d'une preuve fictive
+                                               dans le coffre numérique.
+                                               L'utilisateur passe un quiz interactif et doit
+ 4. Évaluation                                 obtenir un score minimal pour valider ses
+                                               acquis.
+                                               Après validation de l'évaluation, l'utilisateur
+ 5. Déblocage                                  accède à l’analyse IA, au stockage sécurisé
+                                               et à son tableau de bord complet.
+                                               L'utilisateur peut utiliser toutes les
+ 6. Utilisation complète                       fonctionnalités de l'application pour ses
+                                               publications réelles.
+
+
+5. Modules Fonctionnels
+5.1. Authentification et Gestion des Comptes
+Ce module gère l'accès à la plateforme.
+ • Inscription des nouveaux utilisateurs.
+ • Connexion sécurisée.
+ • Récupération de mot de passe.
+
+5.2. Module Éducatif
+Ce module est le cœur de l'apprentissage de l'utilisateur.
+ • Mise à disposition de cours interactifs et de vidéos pédagogiques.
+ • Exercices pratiques pour appliquer les concepts appris.
+ • Quiz d'évaluation pour valider les connaissances.
+ • Système de badges pour récompenser la progression.
+
+5.3. Assistant IA (Filtre avant publication)
+Ce module analyse le contenu avant sa publication sur les réseaux sociaux.
+ • Analyse : Le modèle IA détecte les insultes, l'intimidation, le harcèlement, les contenus
+   sexuels explicites et les comportements offensants dans les textes et les images.
+ • Réponse : L'IA fournit un retour immédiat :
+    • Conforme : Le contenu peut être publié.
+    • Avertissement : Le contenu contient des éléments potentiellement problématiques,
+       l'IA suggère des corrections.
+    • Refus : Le contenu enfreint gravement les règles et ne peut être publié.
+ • Publication responsable : La publication sur Facebook n'est possible qu'après
+   validation par l'IA et l'utilisateur.
+5.4. Coffre de Preuves Numériques (Fonctionnalité Bonus)
+Ce module permet de stocker des éléments importants de manière sécurisée.
+ • Conservation : L’utilisateur peut sauvegarder des captures d'écran, des messages,
+   des liens, des dates et des descriptions.
+ • Objectifs : Éviter la perte de preuves, permettre l'archivage, la consultation ultérieure et
+   l'export des données.
+5.5. Historique et Suivi
+Ce module permet à l'utilisateur de suivre son activité.
+ • Historique des analyses IA effectuées.
+ • Suivi de la progression dans le parcours éducatif.
+ • Historique des preuves conservées dans le coffre.
+
+5.6. Notifications
+Ce module gère la communication avec l'utilisateur.
+ • Envoi de conseils personnalisés basés sur l'utilisation.
+ • Rappels pour terminer les modules éducatifs.
+ • Alertes importantes concernant la sécurité ou les mises à jour.
+
+6. Rôles et Accès
+Le système gère différents niveaux d'accès selon le rôle de l'utilisateur.
+ Rôle                                            Description et Accès
+                                                 Gestion globale de la plateforme, gestion des
+                                                 utilisateurs, suivi des performances,
+ Administrateur                                  supervision pédagogique, gestion des
+                                                 contenus éducatifs et modération des cas
+                                                 complexes.
+                                                 Accès limité à l'apprentissage et aux tests de
+ Utilisateur (Simple)                            fonctionnalités. Doit passer l'évaluation pour
+                                                 débloquer le reste.
+ Utilisateur (Validé)                            Accès complet à toutes les fonctionnalités
+                                                 (Assistant IA, Coffre de preuves, Publication).
+
+
+7. Architecture Technique et Technologies
+Pour garantir la performance, la sécurité et la scalabilité du projet, la stack technologique
+suivante a été sélectionnée :
+ Composant                       Technologie                       Justification
+                                                                   Permet un développement
+ Frontend Mobile                 Flutter                           multiplateforme (iOS/Android)
+                                                                   avec une performance native et
+                                                                   une interface fluide.
+                                                                   Offre une rapidité
+                                                                   exceptionnelle et facilite
+ Backend / API                   Python (FastAPI)                  l'intégration native des
+                                                                   modèles d'intelligence
+                                                                   artificielle.
+                                                                   Assure une gestion robuste des
+ Base de Données                 PostgreSQL                        relations (utilisateurs, cours,
+                                                                   preuves) et une intégrité totale
+                                                                   des données.
+                                                                   Modèle spécialisé pour la
+ IA (Texte)                      CamemBERT-Toxicity                détection fine de la toxicité et
+                                                                   du harcèlement en langue
+                                                                   française.
+                                                             Permet une détection rapide et
+ IA (Image)                    NSFW-Detector                 efficace des contenus visuels
+                                                             inappropriés (nudité, violence).
+                                                             Garantit une gestion
+ Serveur API                   Uvicorn / Nginx               asynchrone des requêtes pour
+                                                             une réactivité maximale de
+                                                             l'analyse IA.
+                                                             Permet la publication sécurisée
+ Intégration                   Facebook Graph API            sur Facebook après validation
+                                                             par le filtre IA.
+
+
+8. Exigences Non Fonctionnelles
+ • Sécurité : Protection rigoureuse des données personnelles et des preuves stockées.
+   Chiffrement des données sensibles.
+ • Performance : Temps de réponse fluide, particulièrement pour l'analyse IA qui doit être
+   quasi instantanée.
+ • Accessibilité : La plateforme doit être accessible via une application mobile
+   (iOS/Android) et une interface web.
+ • Confidentialité : L'utilisateur doit avoir un contrôle total sur ses données et ses
+   publications.
+ • Évolutivité : L'architecture doit permettre l'ajout futur de nouveaux modules et
+   fonctionnalités.
+9. Résultats Attendus
+Le projet aboutira à la livraison des éléments suivants :
+ • Une application web fonctionnelle.
+ • Une application mobile (iOS et Android).
+ • Une plateforme éducative intégrée.
+ • Un système d'analyse IA performant.
+ • Un module de conservation sécurisée des preuves.
+ • Une amélioration mesurable des comportements numériques des utilisateurs.
+
+10. Conclusion
+Le principe fondamental de cette application se résume en cinq étapes : Apprendre →
+Tester → Être évalué → Débloquer → Utiliser. La plateforme ne vise pas à remplacer les
+réseaux sociaux ni les autorités compétentes, mais agit comme un outil éducatif proactif et
+un espace sécurisé de conservation, favorisant ainsi un environnement numérique plus
+sain.
+

@@ -1,0 +1,194 @@
+Diagramme de Classes - Application
+Mobile de Modération IA et Éducation aux
+Réseaux Sociaux
+
+1. Introduction
+Ce document présente le diagramme de classes de l'application mobile de modération IA et
+d'éducation aux réseaux sociaux. Il définit les entités principales du système, leurs
+attributs, leurs méthodes, ainsi que les relations et cardinalités entre elles. Ce diagramme
+est essentiel pour la conception de la base de données et le développement orienté objet
+de l'application.
+2. Classes Principales
+2.1. Utilisateur
+Représente un utilisateur de l'application, qu'il soit simple, validé, administrateur ou
+modérateur.
+ Attribut                        Type                            Description
+  idUtilisateur                  UUID                            Identifiant unique de
+                                                                 l'utilisateur.
+  nom                            String                          Nom de l'utilisateur.
+  email                          String                          Adresse email de l'utilisateur
+                                                                 (unique).
+  motDePasse                     String                          Mot de passe haché de
+                                                                 l'utilisateur.
+  role                           Enum (Simple, Validé, Admin,    Rôle de l'utilisateur dans
+                                 Modérateur)                     l'application.
+  dateInscription                Date                            Date de création du compte.
+  estValide                      Boolean                         Indique si l'utilisateur a validé
+                                                                 son parcours éducatif.
+
+
+ Méthode                                           Description
+  sInscrire()                                       Crée un nouveau compte utilisateur.
+  seConnecter()                                     Authentifie l'utilisateur.
+  recupererCompte()                                 Permet de réinitialiser le mot de passe.
+  modifierProfil()                                  Met à jour les informations de profil.
+
+
+2.2. ModuleEducatif
+Représente un module de formation au sein du parcours éducatif.
+ Attribut                       Type                                   Description
+  idModule                       UUID                                  Identifiant unique du module.
+  titre                          String                                Titre du module.
+  description                    String                                Description du contenu du
+                                                                       module.
+  typeContenu                    Enum (Cours, Vidéo, Exercice, Quiz)   Type de contenu du module.
+  urlContenu                     String                                URL ou chemin d'accès au
+                                                                       contenu (vidéo, cours PDF, etc.).
+  dureeEstimee                   Integer                               Durée estimée pour compléter
+                                                                       le module (en minutes).
+
+
+ Méthode                                            Description
+  consulterContenu()                                Affiche le contenu du module.
+  marquerCommeTermine()                             Marque le module comme complété par un
+                                                    utilisateur.
+
+
+2.3. ProgressionUtilisateur
+Enregistre la progression d'un utilisateur dans les modules éducatifs.
+ Attribut                       Type                                   Description
+ idProgression                  UUID                          Identifiant unique de la
+                                                              progression.
+ idUtilisateur                  UUID                          Référence à l'utilisateur.
+ idModule                       UUID                          Référence au module éducatif.
+ statut                         Enum (NonCommencé, EnCours,   Statut de la progression de
+                               Terminé)                       l'utilisateur pour ce module.
+ dateDebut                      Date                          Date à laquelle l'utilisateur a
+                                                              commencé le module.
+ dateFin                        Date                          Date à laquelle l'utilisateur a
+                                                              terminé le module.
+ scoreQuiz                      Integer                       Score obtenu au quiz du
+                                                              module (si applicable).
+
+
+2.4. Publication
+Représente une publication créée par l'utilisateur avant son envoi sur Facebook.
+ Attribut                      Type                           Description
+ idPublication                  UUID                          Identifiant unique de la
+                                                              publication.
+ idUtilisateur                  UUID                          Référence à l'utilisateur qui a
+                                                              créé la publication.
+ texte                          String                        Contenu textuel de la
+                                                              publication.
+ urlImage                       String                        URL de l'image associée à la
+                                                              publication (si applicable).
+ dateCreation                   Date                          Date de création de la
+                                                              publication.
+ statutAnalyse                  Enum (EnAttente, Conforme,    Statut de l'analyse IA.
+                               Avertissement, Refus)
+ suggestionsCorrection          String                        Suggestions de correction de
+                                                              l'IA.
+ datePublicationFacebook        Date                          Date de publication effective
+                                                              sur Facebook.
+ Méthode                                         Description
+ creerPublication()                              Initialise une nouvelle publication.
+ analyserContenu()                               Lance l'analyse IA du contenu.
+ modifierPublication()                           Permet à l'utilisateur de modifier le contenu.
+ publierSurFacebook()                            Envoie la publication sur Facebook.
+
+
+2.5. PreuveNumerique
+Représente un élément stocké dans le coffre de preuves.
+ Attribut                      Type                                Description
+ idPreuve                      UUID                                Identifiant unique de la preuve.
+ idUtilisateur                 UUID                                Référence à l'utilisateur
+                                                                   propriétaire de la preuve.
+ typePreuve                    Enum (Capture, Message, Lien)       Type de la preuve numérique.
+ contenu                       String                              Contenu de la preuve (texte,
+                                                                   URL, chemin vers fichier).
+ description                   String                              Description fournie par
+                                                                   l'utilisateur.
+ dateCreation                  Date                                Date de création de la preuve.
+
+
+ Méthode                                         Description
+ conserverPreuve()                               Ajoute une nouvelle preuve au coffre.
+ archiverPreuve()                                Marque une preuve comme archivée.
+ consulterPreuve()                               Affiche les détails d'une preuve.
+ exporterPreuve()                                Permet d'exporter la preuve.
+
+
+2.6. Notification
+Représente une notification envoyée à l'utilisateur.
+ Attribut                       Type                                Description
+  idNotification                 UUID                               Identifiant unique de la
+                                                                    notification.
+  idUtilisateur                  UUID                               Référence à l'utilisateur
+                                                                    destinataire.
+  typeNotification               Enum (Conseil, Rappel, Alerte)     Type de la notification.
+  message                        String                             Contenu du message de la
+                                                                    notification.
+  dateEnvoi                      Date                               Date et heure d'envoi de la
+                                                                    notification.
+  estLue                         Boolean                            Indique si la notification a été
+                                                                    lue par l'utilisateur.
+
+
+ Méthode                                            Description
+  envoyerNotification()                             Crée et envoie une notification.
+  marquerCommeLue()                                 Marque la notification comme lue.
+
+
+3. Relations et Cardinalités
+ Relation              Description             Cardinalité Source            Cardinalité Cible
+                       Un utilisateur peut
+ Utilisateur -         avoir plusieurs
+ ProgressionUtilisateu progressions
+                       éducatives,  et une     1                             0..*
+ r                     progression est liée à
+                       un seul utilisateur.
+                       Un module éducatif
+ ModuleEducatif -      peut être associé à
+ ProgressionUtilisateu plusieurs  progressions 1
+                       d'utilisateurs, et une                                0..*
+ r                     progression est liée à
+                       un seul module.
+                  Un utilisateur peut
+Utilisateur -     créer plusieurs
+Publication       publications, et une 1     0..*
+                  publication est créée
+                  par un seul utilisateur.
+                  Un utilisateur peut
+                  conserver plusieurs
+Utilisateur -     preuves numériques, 1      0..*
+PreuveNumerique   et une preuve est
+                  détenue par un seul
+                  utilisateur.
+                  Un utilisateur peut
+                  recevoir plusieurs
+Utilisateur -     notifications, et une 1    0..*
+Notification      notification est
+                  destinée à un seul
+                  utilisateur.
+
+
+4. Diagramme de Classes (Représentation Graphique)
+5. Cohésion et Couplage
+5.1. Cohésion
+La conception vise une haute cohésion au sein de chaque classe. Chaque classe est
+responsable d'un ensemble de fonctionnalités bien définies et liées à son objectif principal.
+Par exemple, la classe Utilisateur gère tout ce qui est relatif au profil et à l'authentification
+de l'utilisateur, tandis que Publication gère la création et l'analyse des publications.
+5.2. Couplage
+Le couplage est maintenu faible entre les classes. Les classes interagissent via des
+interfaces bien définies (par exemple, les identifiants uniques pour les relations) plutôt que
+d'avoir une connaissance approfondie de l'implémentation interne des autres classes. Cela
+favorise la modularité, la réutilisabilité et la facilité de maintenance du système. Par
+exemple, ProgressionUtilisateur référence Utilisateur et ModuleEducatif par leurs identifiants,
+sans avoir besoin de connaître leurs détails internes.
+6. Conclusion
+Ce diagramme de classes fournit une base solide pour le développement de l'application,
+en définissant clairement la structure des données et les interactions entre les composants
+logiciels. Il assure une compréhension commune de l'architecture du système et facilitera
+l'implémentation des fonctionnalités décrites dans le cahier des charges.
+
