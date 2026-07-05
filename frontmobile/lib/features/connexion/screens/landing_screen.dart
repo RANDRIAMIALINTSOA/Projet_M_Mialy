@@ -1,71 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/custom_button.dart';
 import 'auth_screen.dart';
 
-class LandingScreen extends StatelessWidget {
+class LandingScreen extends StatefulWidget {
   const LandingScreen({super.key});
 
   @override
+  State<LandingScreen> createState() => _LandingScreenState();
+}
+
+class _LandingScreenState extends State<LandingScreen> {
+  // Palette violette/magenta (cohérente avec l'écran de connexion)
+  final Color primary = const Color(0xFF9B27AF);
+  final Color primaryLight = const Color(0xFFD500F9);
+  final Color textDark = const Color(0xFF1E1E24);
+  final Color textLight = const Color(0xFF6B7280);
+  // getter pour compatibilité avec les anciens usages
+  Color get primaryBlue => primary;
+
+  @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final isDesktop = width >= 900;
+    final isMobile = width < 600;
+
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: Stack(
-        children: [
-          // Background soft gradients/blobs for a modern feel
-          Positioned(
-            top: -150,
-            right: -100,
-            child: _Blob(color: AppColors.blobPurple.withOpacity(0.15)),
-          ),
-          Positioned(
-            top: 400,
-            left: -150,
-            child: _Blob(color: AppColors.blobPink.withOpacity(0.1)),
-          ),
-          Positioned(
-            bottom: -150,
-            right: -50,
-            child: _Blob(color: AppColors.blobBlue.withOpacity(0.1)),
-          ),
-          
-          SafeArea(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  // --- Header Component ---
-                  _buildHeader(context),
-
-                  // --- Hero Section ---
-                  _buildHero(context),
-
-                  // --- Statistics/Impact Section ---
-                  _buildImpactStats(),
-
-                  // --- Features/Benefits Section ---
-                  _buildFeatures(),
-
-                  // --- How it Works Section ---
-                  _buildProcessSteps(),
-
-                  // --- Mission Section ---
-                  _buildMission(),
-
-                  // --- Footer ---
-                  _buildFooter(),
-                ],
-              ),
-            ),
-          ),
-        ],
+      backgroundColor: const Color(0xFFF8F5FF), // Fond lavande léger
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            _buildNavBar(context, isDesktop, isMobile),
+            _buildHeroSection(context, isDesktop, isMobile),
+            _buildCompaniesSection(isMobile),
+            _buildProblemSection(isDesktop, isMobile),
+            _buildSolutionSection(isDesktop, isMobile),
+            _buildTestimonialsSection(isDesktop, isMobile),
+            _buildFinalCTA(context, isDesktop, isMobile),
+            _buildFooter(isDesktop, isMobile),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+  Widget _buildNavBar(BuildContext context, bool isDesktop, bool isMobile) {
+    return Container(
+      color: Colors.white,
+      padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 80, vertical: 20),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -74,444 +55,802 @@ class LandingScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.accentPurple.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  color: primary.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.shield_rounded, color: AppColors.accentPurple, size: 24),
+                child: Icon(Icons.security_rounded, color: primary, size: 20),
               ),
               const SizedBox(width: 10),
               Text(
-                "SocialWise",
+                'SocialWise',
                 style: GoogleFonts.outfit(
+                  fontSize: isMobile ? 20 : 24,
                   fontWeight: FontWeight.bold,
-                  fontSize: 22,
-                  color: AppColors.textDark,
+                  color: textDark,
                 ),
               ),
             ],
           ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const AuthScreen(initialIsLogin: true)),
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.accentPurple,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-            ),
-            child: Text(
-              "Connexion",
-              style: GoogleFonts.poppins(
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHero(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 50),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: AppColors.accentPurple.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(30),
-            ),
-            child: Text(
-              "L'IA au service de l'humain",
-              style: GoogleFonts.poppins(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.accentPurple,
-              ),
-            ),
-          ),
-          const SizedBox(height: 25),
-          Text(
-            "Réinventons la sécurité sur les réseaux sociaux",
-            textAlign: TextAlign.center,
-            style: GoogleFonts.outfit(
-              fontSize: 34,
-              fontWeight: FontWeight.w800,
-              color: AppColors.textDark,
-              height: 1.1,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Text(
-              "SocialWise utilise l'intelligence artificielle pour filtrer les contenus toxiques et vous éduquer aux bonnes pratiques.",
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                fontSize: 15,
-                color: AppColors.textLight,
-                height: 1.6,
-              ),
-            ),
-          ),
-          const SizedBox(height: 40),
-          Hero(
-            tag: 'hero-img',
-            child: Stack(
-              alignment: Alignment.center,
+          if (isDesktop)
+            Row(
               children: [
-                Container(
-                  width: 300,
-                  height: 300,
-                  decoration: BoxDecoration(
-                    color: AppColors.accentPurple.withOpacity(0.05),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                Image.asset(
-                  'assets/images/hero_illustration.png',
-                  height: 320,
-                  fit: BoxFit.contain,
-                ),
+                _navLink('Fonctionnalités'),
+                const SizedBox(width: 40),
+                _navLink('Fonctionnement'),
+                const SizedBox(width: 40),
+                _navLink('À propos'),
               ],
             ),
-          ),
-          const SizedBox(height: 50),
-          SizedBox(
-            width: double.infinity,
-            child: CustomButton(
-              text: "Créer un compte gratuitement",
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const AuthScreen(initialIsLogin: false)),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 15),
-          Text(
-            "Rejoignez plus de 10,000 utilisateurs conscients",
-            style: GoogleFonts.poppins(
-              fontSize: 12,
-              color: AppColors.textLight.withOpacity(0.7),
-            ),
+          Row(
+            children: [
+              if (!isMobile)
+                OutlinedButton(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AuthScreen(initialIsLogin: true)),
+                    );
+                  },
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Color(0xFFE5E7EB)),
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Text(
+                    'Se connecter',
+                    style: GoogleFonts.inter(
+                      color: textDark,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              if (!isMobile) const SizedBox(width: 16),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AuthScreen(initialIsLogin: false)),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primary,
+                  elevation: 0,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isMobile ? 16 : 24, 
+                    vertical: isMobile ? 12 : 16
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  isMobile ? 'Connexion' : 'S\'inscrire',
+                  style: GoogleFonts.inter(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildImpactStats() {
+  Widget _navLink(String title) {
+    return Text(
+      title,
+      style: GoogleFonts.inter(
+        fontSize: 16,
+        color: textLight,
+        fontWeight: FontWeight.w500,
+      ),
+    );
+  }
+
+  Widget _buildHeroSection(BuildContext context, bool isDesktop, bool isMobile) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 40),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _buildStatItem("98%", "Contenus sûrs"),
-          _buildStatItem("24/7", "Surveillance IA"),
-          _buildStatItem("0€", "Coût utilisateur"),
-        ],
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 20 : (isDesktop ? 80 : 40), 
+        vertical: isMobile ? 40 : 60
       ),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFFEFEFFE),
+            Colors.white,
+          ],
+        ),
+      ),
+      child: isDesktop
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(flex: 5, child: _buildHeroText(context, isDesktop, isMobile)),
+                const SizedBox(width: 60),
+                Expanded(flex: 5, child: _buildHeroImage(isMobile)),
+              ],
+            )
+          : Column(
+              children: [
+                _buildHeroText(context, isDesktop, isMobile),
+                const SizedBox(height: 40),
+                _buildHeroImage(isMobile),
+              ],
+            ),
     );
   }
 
-  Widget _buildStatItem(String val, String label) {
+  Widget _buildHeroText(BuildContext context, bool isDesktop, bool isMobile) {
     return Column(
+      crossAxisAlignment: isDesktop ? CrossAxisAlignment.start : CrossAxisAlignment.center,
       children: [
-        Text(val, style: GoogleFonts.outfit(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.accentPurple)),
-        Text(label, style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textLight)),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: primaryBlue.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            'Nouveau : IA CamemBERT Intégrée',
+            style: GoogleFonts.inter(
+              color: Color(0xFF9C27B0),
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+            ),
+          ),
+        ),
+        const SizedBox(height: 25),
+        RichText(
+          textAlign: isDesktop ? TextAlign.left : TextAlign.center,
+          text: TextSpan(
+            style: GoogleFonts.outfit(
+              fontSize: isMobile ? 40 : 53,
+              fontWeight: FontWeight.w800,
+              color: textDark,
+              height: 1.1,
+            ),
+            children: [
+              const TextSpan(text: 'Naviguez sur les réseaux avec '),
+              TextSpan(
+                text: 'confiance',
+                style: TextStyle(color: const Color(0xFF9C27B0)),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        Text(
+          'Apprenez les bonnes pratiques numériques, protégez-vous avec notre assistant IA et conservez vos preuves en toute sécurité.',
+          textAlign: isDesktop ? TextAlign.left : TextAlign.center,
+          style: GoogleFonts.inter(
+            fontSize: isMobile ? 16 : 17,
+            color: textLight,
+            height: 1.5,
+          ),
+        ),
+        const SizedBox(height: 30),
+        Flex(
+          direction: isMobile ? Axis.vertical : Axis.horizontal,
+          mainAxisAlignment: isDesktop ? MainAxisAlignment.start : MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: isMobile ? double.infinity : null,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AuthScreen(initialIsLogin: false)),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primary,
+                  elevation: 10,
+                  shadowColor: primary.withOpacity(0.3),
+                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                ),
+                child: Text(
+                  'Créer un compte',
+                  style: GoogleFonts.inter(
+                    fontSize: 16,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: isMobile ? 16 : 0, width: isMobile ? 0 : 16),
+            SizedBox(
+              width: isMobile ? double.infinity : null,
+              child: OutlinedButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AuthScreen(initialIsLogin: true)),
+                  );
+                },
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: Color(0xFFE5E7EB)),
+                  backgroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                ),
+                child: Text(
+                  'Se connecter',
+                  style: GoogleFonts.inter(
+                    fontSize: 16,
+                    color: textDark,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 30),
+        Row(
+          mainAxisAlignment: isDesktop ? MainAxisAlignment.start : MainAxisAlignment.center,
+          children: [
+            _buildStatItem('100%', 'Sécurisé', isMobile),
+            const SizedBox(width: 40),
+            _buildStatItem('IA', 'Prédictive', isMobile),
+          ],
+        ),
       ],
     );
   }
 
-  Widget _buildFeatures() {
+  Widget _buildHeroImage(bool isMobile) {
     return Container(
+      height: isMobile ? 300 : 500,
       width: double.infinity,
-      padding: const EdgeInsets.all(30),
       decoration: BoxDecoration(
-        color: AppColors.scaffoldBackground.withOpacity(0.3),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(50)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const _SectionTitle(title: "Nos fonctionnalités Clés"),
-          const SizedBox(height: 30),
-          const _FeatureItem(
-            icon: Icons.auto_graph_rounded,
-            title: "Analyse prédictive IA",
-            description: "Détecte le sentiment et l'intention avant même que vous ne cliquiez sur 'Publier'.",
-            iconColor: Colors.blue,
-          ),
-          const SizedBox(height: 30),
-          const _FeatureItem(
-            icon: Icons.vpn_key_rounded,
-            title: "Coffre de preuves crypté",
-            description: "Gardez une trace indélébile des interactions en cas de harcèlement, stockée de manière sécurisée.",
-            iconColor: Colors.indigo,
-          ),
-          const SizedBox(height: 30),
-          const _FeatureItem(
-            icon: Icons.verified_user_rounded,
-            title: "Certification éducative",
-            description: "Passez des tests et validez vos connaissances pour débloquer de nouvelles libertés sur l'app.",
-            iconColor: Colors.teal,
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 30,
+            offset: const Offset(0, 15),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildProcessSteps() {
-    return Padding(
-      padding: const EdgeInsets.all(30),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          const _SectionTitle(title: "Comment ça marche ?"),
-          const SizedBox(height: 30),
-          _buildStep(1, "Inscription & Évaluation", "Évaluez votre niveau de conscience numérique dès le départ."),
-          _buildStep(2, "Apprentissage Continu", "Consultez des modules interactifs pour une navigation saine."),
-          _buildStep(3, "Communication Sécurisée", "Publiez l'esprit tranquille grâce à notre protection IA."),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStep(int num, String title, String desc) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 25),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CircleAvatar(
-            radius: 15,
-            backgroundColor: AppColors.accentPurple,
-            child: Text(num.toString(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-          ),
-          const SizedBox(width: 15),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16)),
-                const SizedBox(height: 4),
-                Text(desc, style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textLight)),
-              ],
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Image.asset(
+                'assets/images/heroImage.jpeg',
+                fit: BoxFit.cover,
+              ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMission() {
-    return Container(
-      margin: const EdgeInsets.all(25),
-      padding: const EdgeInsets.all(30),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [AppColors.accentPurple, AppColors.accentPurple.withOpacity(0.8)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: Column(
-        children: [
-          const Icon(Icons.favorite_rounded, color: Colors.white, size: 40),
-          const SizedBox(height: 20),
-          Text(
-            "Notre Mission",
-            style: GoogleFonts.outfit(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+          Positioned(
+            top: isMobile ? 10 : 40,
+            left: isMobile ? 10 : -20,
+            child: _buildFloatingBadge(Icons.check_circle, 'Contenu validé par l\'IA', isMobile),
           ),
-          const SizedBox(height: 15),
-          Text(
-            "Donner à chacun le pouvoir de naviguer sur Internet sans crainte, en transformant chaque interaction en une opportunité de croissance.",
-            textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(color: Colors.white.withOpacity(0.9), fontSize: 14, height: 1.6),
+          Positioned(
+            bottom: isMobile ? 10 : 40,
+            right: isMobile ? 10 : -20,
+            child: _buildFloatingBadge(Icons.shield, 'Preuve sauvegardée', isMobile),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildFooter() {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 60, horizontal: 20),
-      child: Column(
-        children: [
-          const Divider(),
-          const SizedBox(height: 30),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildSocialIcon(Icons.facebook),
-              const SizedBox(width: 20),
-              _buildSocialIcon(Icons.camera_alt_outlined),
-              const SizedBox(width: 20),
-              _buildSocialIcon(Icons.alternate_email_rounded),
-            ],
-          ),
-          const SizedBox(height: 30),
-          Text(
-            "SocialWise Education System v1.2",
-            style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textLight, fontWeight: FontWeight.w600),
-          ),
-          Text(
-            "© 2026 SocialWise. Conscious Digital Future.",
-            style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textLight.withOpacity(0.6)),
-          ),
-          const SizedBox(height: 20),
-          Wrap(
-            spacing: 20,
-            children: const [
-              _FooterLink(text: "Confidentialité"),
-              _FooterLink(text: "Conditions"),
-              _FooterLink(text: "Support"),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSocialIcon(IconData icon) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppColors.scaffoldBackground,
-        shape: BoxShape.circle,
-      ),
-      child: Icon(icon, color: AppColors.textLight, size: 20),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  final String title;
-  const _SectionTitle({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildStatItem(String title, String subtitle, bool isMobile) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
           style: GoogleFonts.outfit(
-            fontSize: 24,
-            fontWeight: FontWeight.w800,
-            color: AppColors.textDark,
+            fontSize: isMobile ? 24 : 32,
+            fontWeight: FontWeight.bold,
+            color: textDark,
           ),
         ),
-        const SizedBox(height: 8),
-        Container(
-          width: 40,
-          height: 4,
-          decoration: BoxDecoration(
-            color: AppColors.accentPurple,
-            borderRadius: BorderRadius.circular(2),
+        Text(
+          subtitle,
+          style: GoogleFonts.inter(
+            fontSize: isMobile ? 12 : 14,
+            color: textLight,
           ),
         ),
       ],
     );
   }
-}
 
-class _FeatureItem extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String description;
-  final Color iconColor;
+  Widget _buildFloatingBadge(IconData icon, String text, bool isMobile) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 16, vertical: isMobile ? 8 : 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: const Color(0xFF10B981), size: isMobile ? 16 : 20),
+          const SizedBox(width: 8),
+          Text(
+            text,
+            style: GoogleFonts.inter(
+              fontSize: isMobile ? 12 : 14,
+              fontWeight: FontWeight.w600,
+              color: textDark,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-  const _FeatureItem({
-    required this.icon,
-    required this.title,
-    required this.description,
-    required this.iconColor,
-  });
+  Widget _buildCompaniesSection(bool isMobile) {
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: isMobile ? 20 : 40, horizontal: 20),
+      color: Colors.white,
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: isMobile ? 30 : 60,
+        runSpacing: 20,
+        children: [
+          _companyLogo('Forbes', isMobile),
+          _companyLogo('TechCrunch', isMobile),
+          _companyLogo('Wired', isMobile),
+          _companyLogo('FastCompany', isMobile),
+        ],
+      ),
+    );
+  }
 
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _companyLogo(String name, bool isMobile) {
+    return Text(
+      name,
+      style: GoogleFonts.outfit(
+        fontSize: isMobile ? 18 : 24,
+        fontWeight: FontWeight.bold,
+        color: Colors.grey.shade400,
+      ),
+    );
+  }
+
+  Widget _buildProblemSection(bool isDesktop, bool isMobile) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 20 : (isDesktop ? 80 : 40), 
+        vertical: isMobile ? 40 : 80
+      ),
+      child: Column(
+        children: [
+          Text(
+            'Les réseaux sociaux peuvent être dangereux',
+            style: GoogleFonts.outfit(
+              fontSize: isMobile ? 28 : 36,
+              fontWeight: FontWeight.bold,
+              color: textDark,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Découvrez comment SocialWise vous protège au quotidien.',
+            style: GoogleFonts.inter(
+              fontSize: isMobile ? 16 : 18,
+              color: textLight,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 40),
+          isDesktop
+            ? Row(
+                children: [
+                  Expanded(child: _buildFeatureCard(Icons.warning_amber_rounded, 'Cyberharcèlement', 'Notre IA détecte les comportements toxiques avant qu\'ils ne vous atteignent.')),
+                  const SizedBox(width: 24),
+                  Expanded(child: _buildFeatureCard(Icons.lock_outline_rounded, 'Sécurité des données', 'Vos informations personnelles sont chiffrées et gardées en sécurité.')),
+                  const SizedBox(width: 24),
+                  Expanded(child: _buildFeatureCard(Icons.school_outlined, 'Éducation numérique', 'Apprenez à mieux gérer votre présence en ligne avec nos modules interactifs.')),
+                ],
+              )
+            : Column(
+                children: [
+                  _buildFeatureCard(Icons.warning_amber_rounded, 'Cyberharcèlement', 'Notre IA détecte les comportements toxiques avant qu\'ils ne vous atteignent.'),
+                  const SizedBox(height: 16),
+                  _buildFeatureCard(Icons.lock_outline_rounded, 'Sécurité des données', 'Vos informations personnelles sont chiffrées et gardées en sécurité.'),
+                  const SizedBox(height: 16),
+                  _buildFeatureCard(Icons.school_outlined, 'Éducation numérique', 'Apprenez à mieux gérer votre présence en ligne avec nos modules interactifs.'),
+                ],
+              ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFeatureCard(IconData icon, String title, String description) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: primaryBlue.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Icon(icon, color: primaryBlue, size: 32),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            title,
+            style: GoogleFonts.outfit(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: textDark,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            description,
+            style: GoogleFonts.inter(
+              fontSize: 16,
+              color: textLight,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSolutionSection(bool isDesktop, bool isMobile) {
+    final imageWidget = Container(
+      height: isMobile ? 250 : 400,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: const Color(0xFFF3F4F6),
+        borderRadius: BorderRadius.circular(24),
+        image: const DecorationImage(
+          image: AssetImage('assets/images/azerty.jpeg'),
+          fit: BoxFit.cover,
+        ),
+      ),
+    );
+
+    final textWidget = Column(
+      crossAxisAlignment: isDesktop ? CrossAxisAlignment.start : CrossAxisAlignment.center,
       children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: iconColor.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(20),
+        Text(
+          'La solution tout-en-un pour votre sécurité',
+          style: GoogleFonts.outfit(
+            fontSize: isMobile ? 28 : 36,
+            fontWeight: FontWeight.bold,
+            color: textDark,
+            height: 1.2,
           ),
-          child: Icon(icon, color: iconColor, size: 30),
+          textAlign: isDesktop ? TextAlign.left : TextAlign.center,
         ),
-        const SizedBox(width: 20),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textDark,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                description,
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: AppColors.textLight,
-                  height: 1.5,
-                ),
-              ),
-            ],
+        const SizedBox(height: 24),
+        Text(
+          'SocialWise combine une IA avancée avec des modules d\'éducation pour vous offrir une expérience en ligne sereine.',
+          style: GoogleFonts.inter(
+            fontSize: isMobile ? 16 : 18,
+            color: textLight,
+            height: 1.5,
+          ),
+          textAlign: isDesktop ? TextAlign.left : TextAlign.center,
+        ),
+        const SizedBox(height: 32),
+        _buildBulletPoint('Analyse prédictive des messages'),
+        const SizedBox(height: 16),
+        _buildBulletPoint('Coffre-fort numérique sécurisé'),
+        const SizedBox(height: 16),
+        _buildBulletPoint('Accompagnement psychologique'),
+      ],
+    );
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 20 : (isDesktop ? 80 : 40), 
+        vertical: isMobile ? 40 : 80
+      ),
+      color: Colors.white,
+      child: isDesktop
+          ? Row(
+              children: [
+                Expanded(child: imageWidget),
+                const SizedBox(width: 60),
+                Expanded(child: textWidget),
+              ],
+            )
+          : Column(
+              children: [
+                imageWidget,
+                const SizedBox(height: 40),
+                textWidget,
+              ],
+            ),
+    );
+  }
+
+  Widget _buildBulletPoint(String text) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.check_circle_rounded, color: primaryBlue, size: 24),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            text,
+            style: GoogleFonts.inter(
+              fontSize: 16,
+              color: textDark,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ],
     );
   }
-}
 
-class _FooterLink extends StatelessWidget {
-  final String text;
-  const _FooterLink({required this.text});
+  Widget _buildTestimonialsSection(bool isDesktop, bool isMobile) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 20 : (isDesktop ? 80 : 40), 
+        vertical: isMobile ? 40 : 80
+      ),
+      child: Column(
+        children: [
+          Text(
+            'Ce que nos utilisateurs disent',
+            style: GoogleFonts.outfit(
+              fontSize: isMobile ? 28 : 36,
+              fontWeight: FontWeight.bold,
+              color: textDark,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 40),
+          isDesktop
+            ? Row(
+                children: [
+                  Expanded(child: _buildTestimonialCard('Un outil indispensable', 'SocialWise a changé ma façon d\'utiliser les réseaux sociaux.', 'Marie D.')),
+                  const SizedBox(width: 24),
+                  Expanded(child: _buildTestimonialCard('Sécurité avant tout', 'Le coffre-fort numérique est une fonctionnalité incroyable.', 'Thomas L.')),
+                  const SizedBox(width: 24),
+                  Expanded(child: _buildTestimonialCard('Très éducatif', 'Les modules d\'apprentissage sont très bien faits et utiles.', 'Sophie M.')),
+                ],
+              )
+            : Column(
+                children: [
+                  _buildTestimonialCard('Un outil indispensable', 'SocialWise a changé ma façon d\'utiliser les réseaux sociaux.', 'Marie D.'),
+                  const SizedBox(height: 16),
+                  _buildTestimonialCard('Sécurité avant tout', 'Le coffre-fort numérique est une fonctionnalité incroyable.', 'Thomas L.'),
+                  const SizedBox(height: 16),
+                  _buildTestimonialCard('Très éducatif', 'Les modules d\'apprentissage sont très bien faits et utiles.', 'Sophie M.'),
+                ],
+              ),
+        ],
+      ),
+    );
+  }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildTestimonialCard(String title, String content, String author) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: List.generate(5, (index) => const Icon(Icons.star_rounded, color: Colors.amber, size: 20)),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            title,
+            style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 18, color: textDark),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            content,
+            style: GoogleFonts.inter(color: textLight, height: 1.5),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            author,
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600, color: textDark),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFinalCTA(BuildContext context, bool isDesktop, bool isMobile) {
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.symmetric(
+        horizontal: isMobile ? 20 : (isDesktop ? 80 : 40), 
+        vertical: isMobile ? 20 : 40
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 20 : 40, 
+        vertical: isMobile ? 40 : 60
+      ),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [primary, primaryLight],
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        children: [
+          Text(
+            'Prêt à naviguer en toute sécurité ?',
+            style: GoogleFonts.outfit(
+              fontSize: isMobile ? 28 : 40,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+          Text(
+            'Rejoignez des milliers d\'utilisateurs qui font confiance à SocialWise.',
+            style: GoogleFonts.inter(
+              fontSize: isMobile ? 16 : 18,
+              color: Colors.white.withOpacity(0.9),
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 40),
+          SizedBox(
+            width: isMobile ? double.infinity : null,
+            child: ElevatedButton(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AuthScreen(initialIsLogin: false)),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30),
+                ),
+              ),
+              child: Text(
+                'Commencer maintenant',
+                style: GoogleFonts.inter(
+                  fontSize: 16,
+                  color: primaryBlue,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFooter(bool isDesktop, bool isMobile) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 20 : (isDesktop ? 80 : 40), 
+        vertical: 40
+      ),
+      color: Colors.white,
+      child: !isDesktop
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  'SocialWise',
+                  style: GoogleFonts.outfit(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: textDark,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Votre partenaire de sécurité numérique.',
+                  style: GoogleFonts.inter(color: textLight),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 24,
+                  runSpacing: 12,
+                  children: [
+                    _footerLink('Mentions légales'),
+                    _footerLink('Confidentialité'),
+                    _footerLink('Contact'),
+                  ],
+                ),
+              ],
+            )
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'SocialWise',
+                      style: GoogleFonts.outfit(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: textDark,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Votre partenaire de sécurité numérique.',
+                      style: GoogleFonts.inter(color: textLight),
+                    ),
+                  ],
+                ),
+                Row(
+                  children: [
+                    _footerLink('Mentions légales'),
+                    const SizedBox(width: 24),
+                    _footerLink('Confidentialité'),
+                    const SizedBox(width: 24),
+                    _footerLink('Contact'),
+                  ],
+                )
+              ],
+            ),
+    );
+  }
+
+  Widget _footerLink(String text) {
     return Text(
       text,
-      style: GoogleFonts.poppins(
-        fontSize: 13,
-        color: AppColors.textLight,
+      style: GoogleFonts.inter(
+        color: textLight,
         fontWeight: FontWeight.w500,
       ),
     );
   }
 }
-
-class _Blob extends StatelessWidget {
-  final Color color;
-  const _Blob({required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 450,
-      height: 450,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-      ),
-    );
-  }
-}
-

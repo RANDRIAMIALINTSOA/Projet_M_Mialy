@@ -58,8 +58,11 @@ class _UserMainScreenState extends State<UserMainScreen> {
   @override
   Widget build(BuildContext context) {
     bool isValidated = widget.initialIsValidated;
+    final w = MediaQuery.of(context).size.width;
+    final isDesktop = w > 900;
+
     return Scaffold(
-      appBar: AppBar(
+      appBar: isDesktop ? null : AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         title: Text(
@@ -71,7 +74,7 @@ class _UserMainScreenState extends State<UserMainScreen> {
           ),
         ),
       ),
-      body: _screens[_currentIndex],
+      body: isDesktop ? _buildDesktopLayout() : _screens[_currentIndex],
       floatingActionButton: widget.initialIsValidated
           ? FloatingActionButton(
               onPressed: () {
@@ -90,7 +93,7 @@ class _UserMainScreenState extends State<UserMainScreen> {
             )
           : null,
       floatingActionButtonLocation: widget.initialIsValidated ? FloatingActionButtonLocation.endFloat : null,
-      bottomNavigationBar: Container(
+      bottomNavigationBar: isDesktop ? null : Container(
         decoration: BoxDecoration(
           boxShadow: [
             BoxShadow(
@@ -102,28 +105,7 @@ class _UserMainScreenState extends State<UserMainScreen> {
         ),
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
-          onTap: (index) {
-            // Coffre tab (index 1) in validated space requires PIN
-            if (widget.initialIsValidated && index == 1) {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  fullscreenDialog: true,
-                  builder: (_) => VaultPinScreen(
-                    onSuccess: () {
-                      Navigator.pop(context); // Close PIN screen
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const UserVaultScreen()),
-                      );
-                    },
-                  ),
-                ),
-              );
-            } else {
-              setState(() => _currentIndex = index);
-            }
-          },
+          onTap: _onTabTapped,
           type: BottomNavigationBarType.fixed,
           backgroundColor: Colors.white,
           selectedItemColor: AppColors.accentPurple,
@@ -133,6 +115,122 @@ class _UserMainScreenState extends State<UserMainScreen> {
           items: _items,
         ),
       ),
+    );
+  }
+
+  void _onTabTapped(int index) {
+    if (widget.initialIsValidated && index == 1) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (_) => VaultPinScreen(
+            onSuccess: () {
+              Navigator.pop(context); // Close PIN screen
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const UserVaultScreen()),
+              );
+            },
+          ),
+        ),
+      );
+    } else {
+      setState(() => _currentIndex = index);
+    }
+  }
+
+  Widget _buildDesktopLayout() {
+    return Row(
+      children: [
+        // Sidebar Navigation
+        Container(
+          width: 250,
+          color: Colors.white,
+          child: Column(
+            children: [
+              const SizedBox(height: 40),
+              // Logo
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.accentPurple.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.security_rounded,
+                        color: AppColors.accentPurple, size: 24),
+                  ),
+                  const SizedBox(width: 12),
+                  Text('SocialWise',
+                      style: GoogleFonts.outfit(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textDark)),
+                ],
+              ),
+              const SizedBox(height: 50),
+              
+              // Navigation Items
+              Expanded(
+                child: ListView.builder(
+                  itemCount: _items.length,
+                  itemBuilder: (context, index) {
+                    final item = _items[index];
+                    final isSelected = _currentIndex == index;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+                      child: InkWell(
+                        onTap: () => _onTabTapped(index),
+                        borderRadius: BorderRadius.circular(15),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
+                          decoration: BoxDecoration(
+                            color: isSelected ? AppColors.accentPurple.withOpacity(0.1) : Colors.transparent,
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                (item.icon as Icon).icon,
+                                color: isSelected ? AppColors.accentPurple : AppColors.textLight.withOpacity(0.7),
+                                size: 22,
+                              ),
+                              const SizedBox(width: 15),
+                              Text(
+                                item.label!,
+                                style: GoogleFonts.poppins(
+                                  fontSize: 14,
+                                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                                  color: isSelected ? AppColors.accentPurple : AppColors.textLight.withOpacity(0.7),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+        
+        // Vertical Divider
+        Container(width: 1, color: Colors.grey.withOpacity(0.1)),
+        
+        // Main Content Area
+        Expanded(
+          child: Container(
+            color: AppColors.scaffoldBackground.withOpacity(0.2),
+            child: _screens[_currentIndex],
+          ),
+        ),
+      ],
     );
   }
 }
