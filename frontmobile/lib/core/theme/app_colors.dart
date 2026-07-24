@@ -2,21 +2,26 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // Backgrounds
-  static const Color scaffoldBackground = Color(0xFFFFF0F5);
+  static const Color scaffoldBackground = Color(0xFFF4F7FE);
+  static const Color cardBackground = Colors.white;
   
-  // Blobs / Shapes
-  static const Color blobPurple = Color(0xFFD1C4E9);
-  static const Color blobPink = Color(0xFFF8BBD0);
-  static const Color blobBlue = Color.fromRGBO(31, 53, 92, 1);
+  // Sidebar Gradient (Blue to Purple)
+  static const Color sidebarTop = Color(0xFF203A70);
+  static const Color sidebarBottom = Color(0xFF56289D);
   
   // Branding
-  static const Color primaryPurple = Color(0xFFBA68C8);
-  static const Color accentPurple = Color(0xFF9C27B0);
+  static const Color primaryBlue = Color(0xFF3B82F6);
+  static const Color primaryPurple = Color(0xFF56289D);
   
   // Text
-  static const Color textDark = Color(0xFF2D2D2D);
-  static const Color textLight = Color(0xFF757575);
+  static const Color textDark = Color(0xFF2B3674);
+  static const Color textLight = Color(0xFFA3AED0);
   
   // Inputs
   static const Color inputBackground = Colors.white;
+
+  // Accents & Blobs
+  static const Color blobPurple = Color(0xFF8B5CF6);
+  static const Color blobPink = Color(0xFFEC4899);
+  static const Color accentPurple = Color(0xFF56289D);
 }

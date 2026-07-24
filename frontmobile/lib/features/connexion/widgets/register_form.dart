@@ -33,8 +33,7 @@ class _RegisterFormState extends State<RegisterForm> {
   }
 
   void _register() {
-    Navigator.of(context).pushReplacement(MaterialPageRoute(
-        builder: (_) => const UserMainScreen(initialIsValidated: false)));
+    Navigator.of(context).pushReplacementNamed('/userspace', arguments: {'initialIsValidated': false});
   }
 
   @override
@@ -175,7 +174,7 @@ class _RegisterFormState extends State<RegisterForm> {
           padding: const EdgeInsets.symmetric(vertical: 15),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF9B27AF), Color(0xFFD500F9)],
+              colors: [Color(0xFF2563EB), Color(0xFF06B6D4)],
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ),

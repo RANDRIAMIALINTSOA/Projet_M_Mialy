@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'features/connexion/screens/landing_screen.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'core/theme/app_colors.dart';
+import 'router.dart';
 
 void main() {
+  usePathUrlStrategy();
   runApp(const MyApp());
 }
 
@@ -11,7 +13,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'SocialWise',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -19,7 +21,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primaryPurple),
         useMaterial3: true,
       ),
-      home: const LandingScreen(),
+      routerConfig: appRouter,
     );
   }
 }

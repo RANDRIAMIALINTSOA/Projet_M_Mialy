@@ -2,42 +2,119 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_colors.dart';
 
+const _primary = AppColors.sidebarTop;
+const _primaryLight = AppColors.sidebarBottom;
+const _textDark = AppColors.textDark;
+const _textLight = AppColors.textLight;
+
+const _cardColor = AppColors.cardBackground;
+
 class UserHistoryScreen extends StatelessWidget {
   const UserHistoryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: Text(
-          "Historique des Analyses",
-          style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: AppColors.textDark),
-        ),
-        backgroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textDark, size: 20),
-          onPressed: () => Navigator.maybePop(context),
+      backgroundColor: const Color(0xFFF8F5FF),
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Header
+            Padding(
+              padding: const EdgeInsets.all(32),
+              child: Row(
+                children: [
+                  Text(
+                    "Historique des Analyses",
+                    style: GoogleFonts.outfit(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                      color: _textDark,
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: _cardColor,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey.withOpacity(0.2)),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.filter_list_rounded, color: _primary, size: 20),
+                        const SizedBox(width: 8),
+                        Text("Filtrer", style: GoogleFonts.inter(fontWeight: FontWeight.w600, color: _textDark, fontSize: 14)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Stats row
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Row(
+                children: [
+                  Expanded(child: _StatCard(label: "Total", value: "128", color: _primary)),
+                  const SizedBox(width: 16),
+                  Expanded(child: _StatCard(label: "Conformes", value: "98", color: Colors.green)),
+                  const SizedBox(width: 16),
+                  Expanded(child: _StatCard(label: "Risques", value: "30", color: Colors.teal)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            // History list
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                itemCount: 8,
+                physics: const BouncingScrollPhysics(),
+                itemBuilder: (context, index) {
+                  final isCompliant = index % 3 != 0;
+                  return _HistoryCard(
+                    platform: index % 2 == 0 ? "Facebook" : "Instagram",
+                    content: index % 2 == 0 
+                      ? "Ceci est une superbe journée au parc avec mon nouveau compagnon..." 
+                      : "Analyse d'une image promotionnelle pour le nouveau produit SocialWise.",
+                    date: "12 Juin 2026",
+                    status: isCompliant ? "Conforme" : "Risque Détecté",
+                    isCompliant: isCompliant,
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
-      body: ListView.builder(
-        padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
-        itemCount: 8,
-        physics: const BouncingScrollPhysics(),
-        itemBuilder: (context, index) {
-          final isCompliant = index % 3 != 0;
-          return _HistoryCard(
-            platform: index % 2 == 0 ? "Facebook" : "Instagram",
-            content: index % 2 == 0 
-              ? "Ceci est une superbe journée au parc avec mon nouveau compagnon..." 
-              : "Analyse d'une image promotionnelle pour le nouveau produit SocialWise.",
-            date: "12 Juin 2026",
-            status: isCompliant ? "Conforme" : "Risque Détecté",
-            isCompliant: isCompliant,
-          );
-        },
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+
+  const _StatCard({required this.label, required this.value, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: _cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.withOpacity(0.1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(value, style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.bold, color: color)),
+          const SizedBox(height: 4),
+          Text(label, style: GoogleFonts.inter(fontSize: 12, color: _textLight)),
+        ],
       ),
     );
   }
@@ -63,105 +140,96 @@ class _HistoryCard extends StatelessWidget {
     final statusColor = isCompliant ? Colors.green : Colors.redAccent;
     
     return Container(
-      margin: const EdgeInsets.only(bottom: 20),
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(25),
+        color: _cardColor,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.grey.withOpacity(0.1)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    platform == "Facebook" ? Icons.facebook_rounded : Icons.camera_alt_rounded,
+                    color: platform == "Facebook" ? Colors.blue[800] : Colors.indigo,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    platform,
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: _textDark,
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: statusColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  status,
+                  style: GoogleFonts.inter(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: statusColor,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            content,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.inter(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: _textDark,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                date,
+                style: GoogleFonts.inter(
+                  fontSize: 12,
+                  color: _textLight,
+                ),
+              ),
+              TextButton(
+                onPressed: () {},
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(0, 0),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  "Voir détails",
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: _primary,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      platform == "Facebook" ? Icons.facebook_rounded : Icons.camera_alt_rounded,
-                      color: platform == "Facebook" ? Colors.blue[800] : Colors.purple,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      platform,
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textLight,
-                      ),
-                    ),
-                  ],
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: statusColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    status,
-                    style: GoogleFonts.poppins(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: statusColor,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 15),
-            Text(
-              content,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.poppins(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textDark,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 15),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  date,
-                  style: GoogleFonts.poppins(
-                    fontSize: 11,
-                    color: AppColors.textLight.withOpacity(0.6),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () {},
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(0, 0),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: Text(
-                    "Détails",
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.accentPurple,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
       ),
     );
   }

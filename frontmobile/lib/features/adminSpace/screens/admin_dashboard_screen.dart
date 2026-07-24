@@ -3,91 +3,559 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../../core/theme/app_colors.dart';
 
+const _primary = AppColors.sidebarTop;
+const _primaryLight = AppColors.sidebarBottom;
+const _textDark = AppColors.textDark;
+const _textLight = AppColors.textLight;
+const _bgColor = AppColors.scaffoldBackground;
+
 class AdminDashboardScreen extends StatelessWidget {
   const AdminDashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 20),
-      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.only(left: 32, right: 32, top: 32, bottom: 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header section
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Vue d\'ensemble de la Plateforme',
+                      style: GoogleFonts.outfit(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: _textDark,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Surveillance en temps réel des métriques clés.\nDernière mise à jour: Il y a 2 minutes',
+                      style: GoogleFonts.inter(
+                        fontSize: 16,
+                        color: _textLight,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 20),
+              // Header actions
+              Expanded(
+                flex: 3,
+                child: Row(
+                  children: [
+                    Expanded(child: _buildActionCard(Icons.refresh_rounded, 'Actualiser', true)),
+                    const SizedBox(width: 16),
+                    Expanded(child: _buildActionCard(Icons.file_download_rounded, 'Exporter', false)),
+                    const SizedBox(width: 16),
+                    Expanded(child: _buildActionCard(Icons.schedule_rounded, 'Planifier', false)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 40),
+          
+          // KPI Cards Row
+          Row(
+            children: [
+              Expanded(child: _KPICard(title: 'Utilisateurs Actifs', value: '1,248', subtitle: '+12% ce mois', icon: Icons.people_rounded, color: Colors.blue, progress: 0.78)),
+              const SizedBox(width: 16),
+              Expanded(child: _KPICard(title: 'Analyses IA', value: '8,542', subtitle: '+24% ce mois', icon: Icons.auto_awesome, color: _primary, progress: 0.65)),
+              const SizedBox(width: 16),
+              Expanded(child: _KPICard(title: 'Taux de Validation', value: '34.6%', subtitle: '+5.2% ce mois', icon: Icons.verified_rounded, color: Colors.green, progress: 0.85)),
+              const SizedBox(width: 16),
+              Expanded(child: _KPICard(title: 'Signalements', value: '08', subtitle: '-2% ce mois', icon: Icons.warning_amber_rounded, color: Colors.teal, progress: 0.12)),
+            ],
+          ),
+          const SizedBox(height: 24),
+          
+          // Main content grid
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Left Column (Charts & Analytics)
+              Expanded(
+                flex: 4,
+                child: Column(
+                  children: [
+                    _buildAnalyticsCard(),
+                    const SizedBox(height: 20),
+                    _buildPerformanceCard(),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 20),
+              
+              // Middle Column (Recent Activity & Alerts)
+              Expanded(
+                flex: 4,
+                child: Column(
+                  children: [
+                    _buildAlertsCard(),
+                    const SizedBox(height: 20),
+                    _buildActivityFeedCard(),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 20),
+              
+              // Right Column (Quick Actions & System Status)
+              Expanded(
+                flex: 3,
+                child: Column(
+                  children: [
+                    _buildQuickActionsCard(),
+                    const SizedBox(height: 20),
+                    _buildSystemHealthCard(),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActionCard(IconData icon, String text, bool isPrimary) {
+    return Container(
+      height: 80,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isPrimary ? _primary : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.withOpacity(0.15)),
+      ),
+      child: Center(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: isPrimary ? Colors.white : _primary, size: 20),
+            const SizedBox(width: 8),
+            Text(text, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: isPrimary ? Colors.white : _textDark)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _KPICard({required String title, required String value, required String subtitle, required IconData icon, required Color color, required double progress}) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.grey.withOpacity(0.15)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                "Vue d'ensemble",
-                style: GoogleFonts.outfit(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textDark),
-              ),
+              Icon(icon, color: color, size: 24),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(color: AppColors.accentPurple.withOpacity(0.1), borderRadius: BorderRadius.circular(10)),
-                child: Text("Juin 2026", style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.accentPurple)),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+                child: Text(subtitle, style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.w600, color: color)),
               ),
             ],
           ),
-          const SizedBox(height: 25),
-          
-          GridView.count(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: 2,
-            crossAxisSpacing: 20,
-            mainAxisSpacing: 20,
-            childAspectRatio: 1.1,
-            children: const [
-              _StatCard(title: "Utilisateurs", value: "1,248", icon: Icons.people_rounded, color: Colors.blue, trend: "+12%"),
-              _StatCard(title: "Analyses IA", value: "8,542", icon: Icons.auto_awesome, color: Colors.purple, trend: "+24%"),
-              _StatCard(title: "Certifiés", value: "432", icon: Icons.verified_rounded, color: Colors.green, trend: "+5%"),
-              _StatCard(title: "Signalements", value: "08", icon: Icons.warning_amber_rounded, color: Colors.orange, trend: "-2%"),
+          const SizedBox(height: 16),
+          Text(value, style: GoogleFonts.outfit(fontSize: 28, fontWeight: FontWeight.bold, color: _textDark)),
+          const SizedBox(height: 4),
+          Text(title, style: GoogleFonts.inter(fontSize: 12, color: _textLight)),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: progress,
+              backgroundColor: Colors.grey[200],
+              valueColor: AlwaysStoppedAnimation<Color>(color),
+              minHeight: 4,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAnalyticsCard() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.grey.withOpacity(0.15)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text('Analyse des Utilisateurs', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
+              ),
+              const SizedBox(width: 12),
+              Row(
+                children: [
+                  _TimeFilter(label: '7J', isSelected: true),
+                  const SizedBox(width: 8),
+                  _TimeFilter(label: '30J', isSelected: false),
+                  const SizedBox(width: 8),
+                  _TimeFilter(label: '90J', isSelected: false),
+                ],
+              ),
             ],
           ),
-          
-          const SizedBox(height: 35),
+          const SizedBox(height: 24),
+          SizedBox(
+            height: 200,
+            child: LineChart(
+              LineChartData(
+                gridData: FlGridData(show: true, drawVerticalLine: false, horizontalInterval: 50),
+                borderData: FlBorderData(show: false),
+                minX: 0,
+                maxX: 6,
+                minY: 0,
+                maxY: 300,
+                lineBarsData: [
+                  LineChartBarData(
+                    spots: const [
+                      FlSpot(0, 50),
+                      FlSpot(1, 100),
+                      FlSpot(2, 150),
+                      FlSpot(3, 200),
+                      FlSpot(4, 180),
+                      FlSpot(5, 250),
+                      FlSpot(6, 280),
+                    ],
+                    isCurved: true,
+                    color: _primary,
+                    barWidth: 3,
+                    dotData: FlDotData(show: false),
+                    belowBarData: BarAreaData(
+                      show: true,
+                      color: _primary.withOpacity(0.1),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-          Text(
-            "Répartition Utilisateurs",
-            style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textDark),
+  Widget _TimeFilter({required String label, required bool isSelected}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: isSelected ? _primary : Colors.grey[200],
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(label, style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600, color: isSelected ? Colors.white : _textDark)),
+    );
+  }
+
+  Widget _buildPerformanceCard() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.grey.withOpacity(0.15)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Performance des Modules', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
+          const SizedBox(height: 20),
+          _PerformanceRow(label: 'Cyber-Sécurité', value: '92%', color: Colors.green),
+          const SizedBox(height: 12),
+          _PerformanceRow(label: 'Fake News', value: '87%', color: Colors.blue),
+          const SizedBox(height: 12),
+          _PerformanceRow(label: 'Politiques', value: '78%', color: Colors.teal),
+          const SizedBox(height: 12),
+          _PerformanceRow(label: 'Protection', value: '95%', color: Colors.indigo),
+        ],
+      ),
+    );
+  }
+
+  Widget _PerformanceRow({required String label, required String value, required Color color}) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 2,
+          child: Text(label, style: GoogleFonts.inter(fontSize: 13, color: _textDark)),
+        ),
+        Expanded(
+          flex: 3,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: double.parse(value.replaceAll('%', '')) / 100,
+              backgroundColor: Colors.grey[200],
+              valueColor: AlwaysStoppedAnimation<Color>(color),
+              minHeight: 6,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        SizedBox(
+          width: 40,
+          child: Text(value, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: _textDark)),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAlertsCard() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.grey.withOpacity(0.15)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Alertes Critiques', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(color: Colors.red.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+                child: Text('3 urgentes', style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.red)),
+              ),
+            ],
           ),
           const SizedBox(height: 20),
-          
-          const _ProfessionalUserChart(),
+          _AlertItem(title: 'Pic de trafic inhabituel', subtitle: 'Serveur principal • Il y a 5 min', severity: 'Critique', color: Colors.red),
+          const SizedBox(height: 12),
+          _AlertItem(title: 'Tentative d\'intrusion détectée', subtitle: 'IP: 192.168.1.45 • Il y a 15 min', severity: 'Haute', color: Colors.teal),
+          const SizedBox(height: 12),
+          _AlertItem(title: 'Base de données lente', subtitle: 'Latence > 500ms • Il y a 30 min', severity: 'Moyenne', color: Colors.cyan),
+        ],
+      ),
+    );
+  }
 
-          const SizedBox(height: 40),
-          
-          Text(
-            "Activité Plateforme",
-            style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textDark),
+  Widget _AlertItem({required String title, required String subtitle, required String severity, required Color color}) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withOpacity(0.2)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(color: color.withOpacity(0.2), shape: BoxShape.circle),
+            child: Icon(Icons.error_outline_rounded, color: color, size: 16),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold, color: _textDark)),
+                Text(subtitle, style: GoogleFonts.inter(fontSize: 11, color: _textLight)),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(color: color.withOpacity(0.2), borderRadius: BorderRadius.circular(6)),
+            child: Text(severity, style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.w600, color: color)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActivityFeedCard() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.grey.withOpacity(0.15)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Flux d\'Activité', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
+              Text('Tout voir', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: _primary)),
+            ],
           ),
           const SizedBox(height: 20),
-          
-          _AdminActivityItem(
-            title: "Nouvel utilisateur inscrit",
-            subtitle: "marc.dupont@email.com • Il y a 5 min",
-            icon: Icons.person_add_rounded,
-            iconColor: Colors.blue,
+          _ActivityFeedItem(icon: Icons.person_add_rounded, title: '15 nouveaux inscrits', time: 'Il y a 10 min', color: Colors.green),
+          const SizedBox(height: 12),
+          _ActivityFeedItem(icon: Icons.auto_awesome, title: '234 analyses IA traitées', time: 'Il y a 25 min', color: _primary),
+          const SizedBox(height: 12),
+          _ActivityFeedItem(icon: Icons.verified_rounded, title: '8 certifications validées', time: 'Il y a 45 min', color: Colors.blue),
+          const SizedBox(height: 12),
+          _ActivityFeedItem(icon: Icons.block_rounded, title: '2 comptes suspendus', time: 'Il y a 1h', color: Colors.red),
+        ],
+      ),
+    );
+  }
+
+  Widget _ActivityFeedItem({required IconData icon, required String title, required String time, required Color color}) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(color: color.withOpacity(0.1), shape: BoxShape.circle),
+          child: Icon(icon, color: color, size: 18),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: _textDark)),
+              Text(time, style: GoogleFonts.inter(fontSize: 11, color: _textLight)),
+            ],
           ),
-          _AdminActivityItem(
-            title: "Suspension de contenu",
-            subtitle: "Contenu haineux détecté • ID: #9842",
-            icon: Icons.block_rounded,
-            iconColor: Colors.redAccent,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuickActionsCard() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.grey.withOpacity(0.15)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Actions Rapides', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
+          const SizedBox(height: 20),
+          _QuickActionItem(icon: Icons.person_add_rounded, label: 'Ajouter Admin', color: Colors.blue),
+          const SizedBox(height: 12),
+          _QuickActionItem(icon: Icons.broadcast_on_personal_rounded, label: 'Envoyer Notification', color: Colors.indigo),
+          const SizedBox(height: 12),
+          _QuickActionItem(icon: Icons.backup_rounded, label: 'Sauvegarder DB', color: Colors.green),
+          const SizedBox(height: 12),
+          _QuickActionItem(icon: Icons.settings_rounded, label: 'Maintenance', color: Colors.teal),
+        ],
+      ),
+    );
+  }
+
+  Widget _QuickActionItem({required IconData icon, required String label, required Color color}) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(width: 12),
+          Expanded(child: Text(label, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: _textDark))),
+          Icon(Icons.chevron_right_rounded, color: _textLight.withOpacity(0.4), size: 18),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSystemHealthCard() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.grey.withOpacity(0.15)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Santé du Système', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
+          const SizedBox(height: 20),
+          _SystemHealthItem(label: 'API Gateway', status: 'Opérationnel', uptime: '99.9%', color: Colors.green),
+          const SizedBox(height: 12),
+          _SystemHealthItem(label: 'Base de données', status: 'Opérationnel', uptime: '99.8%', color: Colors.green),
+          const SizedBox(height: 12),
+          _SystemHealthItem(label: 'Service IA', status: 'Chargement élevé', uptime: '95.2%', color: Colors.teal),
+          const SizedBox(height: 12),
+          _SystemHealthItem(label: 'CDN', status: 'Opérationnel', uptime: '99.9%', color: Colors.green),
+        ],
+      ),
+    );
+  }
+
+  Widget _SystemHealthItem({required String label, required String status, required String uptime, required Color color}) {
+    return Row(
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: _textDark)),
+              Text('$status • $uptime', style: GoogleFonts.inter(fontSize: 10, color: _textLight)),
+            ],
           ),
-          _AdminActivityItem(
-            title: "Module mis à jour",
-            subtitle: "Cyber-sécurité v2.4 • Par Admin",
-            icon: Icons.update_rounded,
-            iconColor: Colors.purple,
-          ),
-          _AdminActivityItem(
-            title: "Alerte système",
-            subtitle: "Pic d'utilisation des serveurs IA",
-            icon: Icons.dns_rounded,
-            iconColor: Colors.orange,
-          ),
-          const SizedBox(height: 30),
+        ),
+      ],
+    );
+  }
+}
+
+class _QuickActionTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  const _QuickActionTile({required this.icon, required this.label, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withOpacity(0.2)),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 28),
+          const SizedBox(height: 8),
+          Text(label, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: _textDark), textAlign: TextAlign.center),
         ],
       ),
     );
@@ -99,15 +567,8 @@ class _ProfessionalUserChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 240,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.grey.withOpacity(0.08)),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 15, offset: const Offset(0, 8))],
-      ),
+    return SizedBox(
+      height: 200,
       child: Row(
         children: [
           Expanded(
@@ -119,18 +580,18 @@ class _ProfessionalUserChart extends StatelessWidget {
                 startDegreeOffset: -90,
                 sections: [
                   PieChartSectionData(
-                    color: AppColors.accentPurple,
+                    color: _primary,
                     value: 816,
                     title: '65%',
                     radius: 22,
-                    titleStyle: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
+                    titleStyle: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
                   ),
                   PieChartSectionData(
                     color: Colors.teal[400]!,
                     value: 432,
                     title: '35%',
                     radius: 22,
-                    titleStyle: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
+                    titleStyle: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
                   ),
                 ],
               ),
@@ -143,12 +604,12 @@ class _ProfessionalUserChart extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _ChartLegend(label: "Apprentissage", value: "816 pts", color: AppColors.accentPurple),
+                _ChartLegend(label: "Apprentissage", value: "816 pts", color: _primary),
                 const SizedBox(height: 18),
                 _ChartLegend(label: "Validés", value: "432 pts", color: Colors.teal[400]!),
                 const SizedBox(height: 18),
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.grey[50],
                     borderRadius: BorderRadius.circular(12),
@@ -157,7 +618,7 @@ class _ProfessionalUserChart extends StatelessWidget {
                     children: [
                       const Icon(Icons.trending_up_rounded, color: Colors.green, size: 16),
                       const SizedBox(width: 8),
-                      Text("+12.5% progression", style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.green)),
+                      Text("+12.5% progression", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.green)),
                     ],
                   ),
                 ),
@@ -193,8 +654,8 @@ class _ChartLegend extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textLight)),
-            Text(value, style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+            Text(label, style: GoogleFonts.inter(fontSize: 11, color: _textLight)),
+            Text(value, style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: _textDark)),
           ],
         ),
       ],
@@ -217,9 +678,8 @@ class _StatCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(25),
-        border: Border.all(color: Colors.grey.withOpacity(0.08)),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10, offset: const Offset(0, 4))],
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.grey.withOpacity(0.1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -229,16 +689,16 @@ class _StatCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(color: color.withOpacity(0.1), shape: BoxShape.circle),
-                child: Icon(icon, color: color, size: 20),
+                child: Icon(icon, color: color, size: 22),
               ),
-              Text(trend, style: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.bold, color: trend.startsWith('+') ? Colors.green : Colors.red)),
+              Text(trend, style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600, color: trend.startsWith('+') ? Colors.green : Colors.red)),
             ],
           ),
-          const SizedBox(height: 15),
-          Text(value, style: GoogleFonts.outfit(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textDark)),
-          Text(title, style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textLight)),
+          const SizedBox(height: 16),
+          Text(value, style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.bold, color: _textDark)),
+          Text(title, style: GoogleFonts.inter(fontSize: 12, color: _textLight)),
         ],
       ),
     );
@@ -255,26 +715,32 @@ class _AdminActivityItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.grey.withOpacity(0.1)),
+      ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: iconColor.withOpacity(0.1), shape: BoxShape.circle),
-            child: Icon(icon, color: iconColor, size: 20),
+            child: Icon(icon, color: iconColor, size: 22),
           ),
-          const SizedBox(width: 15),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textDark)),
-                Text(subtitle, style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textLight)),
+                Text(title, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: _textDark)),
+                Text(subtitle, style: GoogleFonts.inter(fontSize: 12, color: _textLight)),
               ],
             ),
           ),
-          Icon(Icons.chevron_right_rounded, color: AppColors.textLight.withOpacity(0.3), size: 16),
+          Icon(Icons.chevron_right_rounded, color: _textLight.withOpacity(0.4), size: 18),
         ],
       ),
     );

@@ -1,268 +1,159 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'user_dashboard_screen.dart' as edu;
-import 'education/education_screen.dart';
-import '../../userspacevalide/screens/user_dashboard_screen.dart' as valid;
-import '../../userspacevalide/screens/coffre/user_vault_screen.dart';
-import '../../userspacevalide/screens/coffre/vault_pin_screen.dart';
-import '../../userspacevalide/screens/historique/user_history_screen.dart';
-import 'user_profile_screen.dart';
-import '../../ai_assistant/screens/ai_chat_screen.dart';
+import '../../../core/theme/app_colors.dart';
+import 'user_dashboard_screen.dart';
+import 'package:go_router/go_router.dart';
+import 'education/edu_nav.dart';
 
-// ─── Design System (synchronisé avec landing_screen) ──────────────────────────
-const _primary = Color(0xFF9B27AF);
-const _primaryLight = Color(0xFFD500F9);
-const _textDark = Color(0xFF1E1E24);
-const _textLight = Color(0xFF6B7280);
-const _bgColor = Color(0xFFF8F5FF); // Fond lavande léger
+const _primary = AppColors.sidebarTop;
+const _primaryLight = AppColors.sidebarBottom;
+const _textDark = AppColors.textDark;
+const _textLight = AppColors.textLight;
+const _bgColor = AppColors.scaffoldBackground;
 
 class UserMainScreen extends StatefulWidget {
   final bool initialIsValidated;
-  const UserMainScreen({super.key, this.initialIsValidated = false});
+  final Widget child;
+  final String currentPath;
+  const UserMainScreen({
+    super.key, 
+    this.initialIsValidated = false, 
+    required this.child,
+    required this.currentPath,
+  });
 
   @override
   State<UserMainScreen> createState() => _UserMainScreenState();
 }
 
 class _UserMainScreenState extends State<UserMainScreen> {
-  int _currentIndex = 0;
+  static final List<_NavItem> _navItems = [
+    _NavItem(icon: Icons.dashboard_rounded, label: 'Tableau de bord'),
+    _NavItem(icon: Icons.school_rounded, label: 'Éducation'),
+    _NavItem(icon: Icons.history_rounded, label: 'Historique'),
+    _NavItem(icon: Icons.person_rounded, label: 'Profil'),
+  ];
 
-  List<Widget> get _screens {
-    if (widget.initialIsValidated) {
-      return [
-        const valid.UserDashboardScreen(),
-        const SizedBox(), // Vault tab: access via PIN modal
-        const UserHistoryScreen(),
-        const UserProfileScreen(),
-      ];
-    } else {
-      return [
-        const edu.UserDashboardScreen(),
-        const EducationScreen(),
-        const UserProfileScreen(),
-      ];
-    }
+  int get _currentIndex {
+    if (widget.currentPath.startsWith('/userspace/education')) return 1;
+    if (widget.currentPath.startsWith('/userspace/history')) return 2;
+    if (widget.currentPath.startsWith('/userspace/profile')) return 3;
+    return 0; // /userspace
   }
 
-  List<_NavItem> get _navItems {
-    if (widget.initialIsValidated) {
-      return const [
-        _NavItem(icon: Icons.dashboard_rounded, label: 'Accueil'),
-        _NavItem(icon: Icons.lock_rounded, label: 'Coffre'),
-        _NavItem(icon: Icons.history_rounded, label: 'Historique'),
-        _NavItem(icon: Icons.person_rounded, label: 'Profil'),
-      ];
-    } else {
-      return const [
-        _NavItem(icon: Icons.school_rounded, label: 'Accueil'),
-        _NavItem(icon: Icons.menu_book_rounded, label: 'Éducation'),
-        _NavItem(icon: Icons.person_rounded, label: 'Profil'),
-      ];
-    }
+  void _onNavTap(int index) {
+    if (index == 0) context.go('/userspace');
+    if (index == 1) context.go('/userspace/education');
+    if (index == 2) context.go('/userspace/history');
+    if (index == 3) context.go('/userspace/profile');
   }
 
-  void _onTabTapped(int index) {
-    if (widget.initialIsValidated && index == 1) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          fullscreenDialog: true,
-          builder: (_) => VaultPinScreen(
-            onSuccess: () {
-              Navigator.pop(context);
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const UserVaultScreen()),
-              );
-            },
-          ),
-        ),
-      );
-    } else {
-      setState(() => _currentIndex = index);
-    }
-  }
+
 
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.of(context).size.width;
     final isDesktop = w >= 900;
-    final isTablet = w >= 600 && w < 900;
-    final isMobile = w < 600;
 
-    if (isDesktop) return _buildDesktopLayout();
-    if (isTablet) return _buildTabletLayout();
-    return _buildMobileLayout();
-  }
-
-  // ══════════════════════════════  DESKTOP  ══════════════════════════════════
-
-  Widget _buildDesktopLayout() {
     return Scaffold(
       backgroundColor: _bgColor,
-      floatingActionButton: _buildFAB(),
       body: Row(
         children: [
-          _buildDesktopSidebar(),
-          Container(width: 1, color: Colors.grey.withOpacity(0.12)),
+          if (isDesktop) _buildSidebar(),
           Expanded(
-            child: Container(
-              color: _bgColor,
-              child: _screens[_currentIndex],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDesktopSidebar() {
-    final isValidated = widget.initialIsValidated;
-    return Container(
-      width: 260,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 24, offset: const Offset(4, 0)),
-        ],
-      ),
-      child: Column(
-        children: [
-          // ── Logo ─────────────────────────────────────────────────────────
-          Container(
-            padding: const EdgeInsets.fromLTRB(28, 36, 28, 0),
-            child: Row(
+            child: Column(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: _primary.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: [
-                      BoxShadow(color: _primary.withOpacity(0.2), blurRadius: 8, offset: const Offset(0, 2)),
-                    ],
-                  ),
-                  child: const Icon(Icons.security_rounded, color: _primary, size: 20),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  'SocialWise',
-                  style: GoogleFonts.outfit(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: _textDark,
+                _buildTopBar(),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      left: isDesktop ? 8.0 : 0.0,
+                      right: isDesktop ? 32.0 : 0.0,
+                      bottom: isDesktop ? 24.0 : 0.0,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: isDesktop
+                          ? BorderRadius.circular(30)
+                          : BorderRadius.zero,
+                      child: Container(
+                        color: Colors.white.withOpacity(0.5),
+                        child: widget.child,
+                      ),
+                    ),
                   ),
                 ),
               ],
             ),
           ),
+        ],
+      ),
+      bottomNavigationBar: isDesktop ? null : _buildBottomNav(),
+    );
+  }
 
-          // ── Espace Badge ─────────────────────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.fromLTRB(28, 20, 28, 32),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: isValidated
-                      ? [_primary.withOpacity(0.15), _primaryLight.withOpacity(0.1)]
-                      : [Colors.blue.withOpacity(0.1), Colors.indigo.withOpacity(0.08)],
-                ),
-                borderRadius: BorderRadius.circular(30),
-                boxShadow: [
-                  BoxShadow(
-                    color: (isValidated ? _primary : Colors.indigo).withOpacity(0.15),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+  Widget _buildSidebar() {
+    return Container(
+      width: 280,
+      margin: const EdgeInsets.only(left: 24, top: 24, bottom: 24),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [_primary, _primaryLight],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(color: _primary.withOpacity(0.25), blurRadius: 20, offset: const Offset(0, 8)),
+        ],
+      ),
+      child: Column(
+        children: [
+          const SizedBox(height: 40),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(10)),
+                child: const Icon(Icons.security_rounded, color: Colors.white, size: 24),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    isValidated ? Icons.verified_rounded : Icons.school_rounded,
-                    color: isValidated ? _primary : Colors.indigo,
-                    size: 16,
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      isValidated ? 'Espace Validé' : 'Espace Éducation',
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: isValidated ? _primary : Colors.indigo,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+              const SizedBox(width: 12),
+              Text('SocialWise', style: GoogleFonts.outfit(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
+            ],
           ),
-
-          // ── Nav Items ────────────────────────────────────────────────────
+          const SizedBox(height: 50),
           Expanded(
             child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 24),
               itemCount: _navItems.length,
               itemBuilder: (context, index) {
                 final item = _navItems[index];
                 final isSelected = _currentIndex == index;
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    onEnter: (_) => setState(() {}),
-                    onExit: (_) => setState(() {}),
-                    child: InkWell(
-                      onTap: () => _onTabTapped(index),
-                      borderRadius: BorderRadius.circular(12),
-                      splashColor: _primary.withOpacity(0.08),
-                      highlightColor: _primary.withOpacity(0.05),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 250),
-                        curve: Curves.easeOutCubic,
-                        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
-                        decoration: BoxDecoration(
-                          color: isSelected ? _primary.withOpacity(0.12) : Colors.transparent,
-                          borderRadius: BorderRadius.circular(12),
-                          border: isSelected ? Border.all(color: _primary.withOpacity(0.2), width: 1.5) : null,
-                        ),
-                        child: Row(
-                          children: [
-                            AnimatedScale(
-                              duration: const Duration(milliseconds: 200),
-                              scale: isSelected ? 1.1 : 1.0,
-                              child: Icon(
-                                item.icon,
-                                color: isSelected ? _primary : _textLight.withOpacity(0.65),
-                                size: 20,
-                              ),
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: InkWell(
+                    onTap: () => _onNavTap(index),
+                    borderRadius: BorderRadius.circular(15),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: isSelected ? Colors.white.withOpacity(0.15) : Colors.transparent,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(item.icon, color: isSelected ? Colors.white : Colors.white70, size: 20),
+                          const SizedBox(width: 14),
+                          Text(
+                            item.label,
+                            style: GoogleFonts.inter(
+                              fontSize: 13,
+                              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                              color: isSelected ? Colors.white : Colors.white70,
                             ),
-                            const SizedBox(width: 14),
-                            Text(
-                              item.label,
-                              style: GoogleFonts.inter(
-                                fontSize: 14,
-                                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                                color: isSelected ? _primary : _textLight.withOpacity(0.65),
-                              ),
-                            ),
-                            if (isSelected) ...[
-                              const Spacer(),
-                              Container(
-                                width: 6,
-                                height: 6,
-                                decoration: const BoxDecoration(
-                                  color: _primary,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -270,398 +161,182 @@ class _UserMainScreenState extends State<UserMainScreen> {
               },
             ),
           ),
-
-          // ── AI Assistant Button (Validé only) ─────────────────────────
-          if (widget.initialIsValidated)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: InkWell(
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      fullscreenDialog: true,
-                      builder: (_) => const AIChatScreen(),
-                    ),
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [_primary, _primaryLight],
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                      ),
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: [
-                        BoxShadow(
-                          color: _primary.withOpacity(0.4),
-                          blurRadius: 24,
-                          offset: const Offset(0, 8),
-                        ),
-                        BoxShadow(
-                          color: _primaryLight.withOpacity(0.2),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        AnimatedRotation(
-                          duration: const Duration(milliseconds: 500),
-                          turns: 0,
-                          child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 18),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          'Assistant IA',
-                          style: GoogleFonts.inter(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-          const SizedBox(height: 20),
-        ],
-      ),
-    );
-  }
-
-  // ══════════════════════════════  TABLET  ═══════════════════════════════════
-
-  Widget _buildTabletLayout() {
-    return Scaffold(
-      backgroundColor: _bgColor,
-      floatingActionButton: _buildFAB(),
-      body: Row(
-        children: [
-          // Sidebar réduite (icônes seulement)
-          Container(
-            width: 72,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 24, offset: const Offset(4, 0)),
-              ],
-            ),
-            child: Column(
-              children: [
-                const SizedBox(height: 24),
-                // Mini Logo
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: _primary.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(color: _primary.withOpacity(0.2), blurRadius: 8, offset: const Offset(0, 2)),
-                    ],
-                  ),
-                  child: const Icon(Icons.security_rounded, color: _primary, size: 22),
-                ),
-                const SizedBox(height: 32),
-                // Nav icons
-                ...List.generate(_navItems.length, (index) {
-                  final item = _navItems[index];
-                  final isSelected = _currentIndex == index;
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Tooltip(
-                      message: item.label,
-                      child: InkWell(
-                        onTap: () => _onTabTapped(index),
-                        borderRadius: BorderRadius.circular(12),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 250),
-                          curve: Curves.easeOutCubic,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: isSelected ? _primary.withOpacity(0.12) : Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
-                            border: isSelected ? Border.all(color: _primary.withOpacity(0.2), width: 1.5) : null,
-                          ),
-                          child: AnimatedScale(
-                            duration: const Duration(milliseconds: 200),
-                            scale: isSelected ? 1.1 : 1.0,
-                            child: Icon(
-                              item.icon,
-                              color: isSelected ? _primary : _textLight.withOpacity(0.5),
-                              size: 22,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-                const Spacer(),
-                // AI button (icône seule)
-                if (widget.initialIsValidated)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 20),
-                    child: Tooltip(
-                      message: 'Assistant IA',
-                      child: InkWell(
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            fullscreenDialog: true,
-                            builder: (_) => const AIChatScreen(),
-                          ),
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeOutCubic,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [_primary, _primaryLight],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: _primary.withOpacity(0.4),
-                                blurRadius: 20,
-                                offset: const Offset(0, 8),
-                              ),
-                              BoxShadow(
-                                color: _primaryLight.withOpacity(0.2),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 22),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          Container(width: 1, color: Colors.grey.withOpacity(0.12)),
-          Expanded(
-            child: Container(
-              color: _bgColor,
-              child: _screens[_currentIndex],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ══════════════════════════════  MOBILE  ═══════════════════════════════════
-
-  Widget _buildMobileLayout() {
-    final isValidated = widget.initialIsValidated;
-    return Scaffold(
-      backgroundColor: _bgColor,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.white,
-        shadowColor: Colors.black.withOpacity(0.05),
-        leadingWidth: 180,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 16),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            child: InkWell(
+              onTap: () {
+                context.go('/login');
+              },
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                 decoration: BoxDecoration(
-                  color: _primary.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(8),
-                  boxShadow: [
-                    BoxShadow(color: _primary.withOpacity(0.15), blurRadius: 6, offset: const Offset(0, 2)),
+                  color: Colors.white.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.logout_rounded, color: Colors.white70, size: 18),
+                    const SizedBox(width: 12),
+                    Text('Déconnexion', style: GoogleFonts.inter(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500)),
                   ],
                 ),
-                child: const Icon(Icons.security_rounded, color: _primary, size: 16),
               ),
-              const SizedBox(width: 8),
-              Text(
-                'SocialWise',
-                style: GoogleFonts.outfit(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: _textDark,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTopBar() {
+    final bool inSubPage = widget.currentPath.startsWith('/userspace/education/') && 
+                           widget.currentPath != '/userspace/education';
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: inSubPage
+                ? InkWell(
+                    onTap: () {
+                      if (context.canPop()) {
+                        context.pop();
+                      } else {
+                        context.go('/userspace/education');
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.grey.withOpacity(0.2)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.arrow_back_rounded, size: 16, color: _textDark),
+                          const SizedBox(width: 8),
+                          Text('Retour', style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: _textDark)),
+                        ],
+                      ),
+                    ),
+                  )
+                : Container(
+                    height: 45,
+                    constraints: const BoxConstraints(maxWidth: 400),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(25),
+                      border: Border.all(color: Colors.grey.withOpacity(0.2)),
+                    ),
+                    child: TextField(
+                      decoration: InputDecoration(
+                        hintText: 'Recherche ...',
+                        hintStyle: GoogleFonts.inter(color: _textLight, fontSize: 14),
+                        prefixIcon: Icon(Icons.search_rounded, color: _textLight, size: 20),
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      ),
+                    ),
+                  ),
+          ),
+          const SizedBox(width: 20),
+          Row(
+            children: [
+              _buildIconButton(Icons.notifications_none_rounded),
+              const SizedBox(width: 12),
+              _buildIconButton(Icons.settings_outlined),
+              const SizedBox(width: 16),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.grey.withOpacity(0.2)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.file_download_outlined, size: 18, color: _textDark),
+                    const SizedBox(width: 8),
+                    Text('Export Data', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: _textDark)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                decoration: BoxDecoration(color: _primary, borderRadius: BorderRadius.circular(25)),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      radius: 16,
+                      backgroundImage: NetworkImage('https://api.dicebear.com/7.x/avataaars/png?seed=SocialWise'),
+                    ),
+                    const SizedBox(width: 10),
+                    Text('Futur Expert', style: GoogleFonts.inter(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+                    const SizedBox(width: 10),
+                  ],
                 ),
               ),
             ],
           ),
-        ),
-        actions: [
-          Container(
-            margin: const EdgeInsets.only(right: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: isValidated ? _primary.withOpacity(0.1) : Colors.indigo.withOpacity(0.08),
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: (isValidated ? _primary : Colors.indigo).withOpacity(0.12),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  isValidated ? Icons.verified_rounded : Icons.school_rounded,
-                  color: isValidated ? _primary : Colors.indigo,
-                  size: 14,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  isValidated ? 'Validé' : 'Éducation',
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: isValidated ? _primary : Colors.indigo,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (isValidated)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: IconButton(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    fullscreenDialog: true,
-                    builder: (_) => const AIChatScreen(),
-                  ),
-                ),
-                icon: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [_primary, _primaryLight],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: [
-                      BoxShadow(
-                        color: _primary.withOpacity(0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 16),
-                ),
-              ),
-            ),
         ],
-      ),
-      body: _screens[_currentIndex],
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              blurRadius: 24,
-              offset: const Offset(0, -6),
-            ),
-          ],
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: List.generate(_navItems.length, (index) {
-                final item = _navItems[index];
-                final isSelected = _currentIndex == index;
-                return GestureDetector(
-                  onTap: () => _onTabTapped(index),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: isSelected ? _primary.withOpacity(0.12) : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        AnimatedScale(
-                          duration: const Duration(milliseconds: 200),
-                          scale: isSelected ? 1.15 : 1.0,
-                          child: Icon(
-                            item.icon,
-                            color: isSelected ? _primary : _textLight.withOpacity(0.5),
-                            size: 22,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          item.label,
-                          style: GoogleFonts.inter(
-                            fontSize: 11,
-                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                            color: isSelected ? _primary : _textLight.withOpacity(0.5),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ),
-        ),
       ),
     );
   }
 
-  // ══════════════════════════════  FAB  ══════════════════════════════════════
-
-  Widget? _buildFAB() {
-    if (!widget.initialIsValidated) return null;
-    return FloatingActionButton(
-      onPressed: () => Navigator.push(
-        context,
-        MaterialPageRoute(
-          fullscreenDialog: true,
-          builder: (_) => const AIChatScreen(),
-        ),
+  Widget _buildIconButton(IconData icon) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.grey.withOpacity(0.2)),
       ),
-      backgroundColor: _primary,
-      elevation: 8,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 26),
+      child: Icon(icon, color: _textDark, size: 20),
+    );
+  }
+
+  Widget _buildBottomNav() {
+    return BottomNavigationBar(
+      currentIndex: _currentIndex,
+      onTap: _onNavTap,
+      type: BottomNavigationBarType.fixed,
+      selectedItemColor: _primary,
+      unselectedItemColor: _textLight,
+      items: _navItems.map((item) => BottomNavigationBarItem(icon: Icon(item.icon), label: item.label)).toList(),
     );
   }
 }
 
-// ─── Data model pour les items de navigation ──────────────────────────────────
 class _NavItem {
   final IconData icon;
   final String label;
-  const _NavItem({required this.icon, required this.label});
+  _NavItem({required this.icon, required this.label});
+}
+
+class PlaceholderScreen extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  const PlaceholderScreen({required this.title, required this.icon, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 64, color: _primary.withOpacity(0.3)),
+          const SizedBox(height: 16),
+          Text(title, style: GoogleFonts.outfit(fontSize: 24, color: _textDark, fontWeight: FontWeight.bold)),
+          Text('En cours de développement', style: GoogleFonts.inter(color: _textLight)),
+        ],
+      ),
+    );
+  }
 }

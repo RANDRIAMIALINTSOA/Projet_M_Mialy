@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../features/userspace/screens/user_main_screen.dart';
@@ -37,14 +38,11 @@ class _LoginFormState extends State<LoginForm> {
     final pass  = _passwordCtrl.text.trim();
 
     if (email == 'user@gmail.com' && pass == 'azerty') {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(
-          builder: (_) => const UserMainScreen(initialIsValidated: false)));
+      context.go('/userspace');
     } else if (email == 'uservalide@gmail.com' && pass == 'azerty') {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(
-          builder: (_) => const UserMainScreen(initialIsValidated: true)));
+      context.go('/userspacevalide');
     } else if (email == 'admin@gmail.com' && pass == 'azerty') {
-      Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const AdminMainScreen()));
+      context.go('/adminspace');
     } else {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text(
@@ -216,7 +214,7 @@ class _LoginFormState extends State<LoginForm> {
           padding: const EdgeInsets.symmetric(vertical: 15),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF9B27AF), Color(0xFFD500F9)],
+              colors: [Color(0xFF2563EB), Color(0xFF06B6D4)],
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ),

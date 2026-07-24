@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../widgets/login_form.dart';
 import '../widgets/register_form.dart';
@@ -59,7 +60,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 child: Row(children: [
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () => context.pop(),
                     icon: const Icon(Icons.arrow_back_ios_new_rounded,
                         color: AppColors.textDark, size: 20),
                   ),
@@ -98,7 +99,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 child: Row(children: [
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () => context.pop(),
                     icon: const Icon(Icons.arrow_back_ios_new_rounded,
                         color: AppColors.textDark, size: 20),
                   ),
@@ -197,9 +198,7 @@ class _AuthScreenState extends State<AuthScreen> {
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         onTap: () {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (_) => const LandingScreen()),
-          );
+          context.go('/');
         },
         child: Row(
           mainAxisSize: MainAxisSize.min,

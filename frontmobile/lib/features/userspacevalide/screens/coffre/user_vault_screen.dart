@@ -6,6 +6,15 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import '../../../../core/theme/app_colors.dart';
 
+const _primary = AppColors.sidebarTop;
+const _primaryLight = AppColors.sidebarBottom;
+const _textDark = AppColors.textDark;
+const _textLight = AppColors.textLight;
+const _bgColor = AppColors.scaffoldBackground;
+const _cardColor = AppColors.cardBackground;
+const _success = Color(0xFF10B981);
+const _error = Color(0xFFEF4444);
+
 // ─────────────────────────────────────────────────────────────────────────────
 // MODEL
 // ─────────────────────────────────────────────────────────────────────────────
@@ -58,8 +67,8 @@ extension VaultProofExt on VaultProofType {
     switch (this) {
       case VaultProofType.screenshot: return const Color(0xFF1565C0);
       case VaultProofType.photo: return const Color(0xFF2E7D32);
-      case VaultProofType.audio: return const Color(0xFFBF360C);
-      case VaultProofType.document: return const Color(0xFF6A1B9A);
+      case VaultProofType.audio: return const Color(0xFF0EA5E9);
+      case VaultProofType.document: return const Color(0xFF4F46E5);
     }
   }
 }
@@ -74,34 +83,76 @@ class UserVaultScreen extends StatefulWidget {
   State<UserVaultScreen> createState() => _UserVaultScreenState();
 }
 
-class _UserVaultScreenState extends State<UserVaultScreen>
-    with SingleTickerProviderStateMixin {
+class _UserVaultScreenState extends State<UserVaultScreen> with SingleTickerProviderStateMixin {
+  bool _isUnlocked = false;
+  final TextEditingController _pinController = TextEditingController();
+  bool _pinError = false;
+
   final List<VaultProof> _proofs = [];
-  late TabController _tabController;
+  int _selectedFilterIndex = 0;
+  
+  late AnimationController _pageAnimController;
   final _imagePicker = ImagePicker();
 
-  final List<VaultProofType> _tabs = [
+  final List<VaultProofType?> _filters = [
+    null,
     VaultProofType.screenshot,
     VaultProofType.photo,
     VaultProofType.audio,
     VaultProofType.document,
   ];
+  
+  final List<String> _filterLabels = ["Tout", "Captures", "Photos", "Audio", "Documents"];
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 5, vsync: this); // all + 4 types
+    _pageAnimController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    )..forward();
+    
+    // Add dummy proofs to demonstrate the UI
+    _proofs.addAll([
+      VaultProof(
+        id: '1',
+        title: 'Capture WhatsApp',
+        description: 'Menaces reçues le 12 mai à 14h30 de la part d\'un compte anonyme',
+        type: VaultProofType.screenshot,
+        addedAt: DateTime.now().subtract(const Duration(days: 2)),
+        isFlagged: true,
+      ),
+      VaultProof(
+        id: '2',
+        title: 'Note vocale diffamatoire',
+        description: 'Audio transféré sur le groupe de classe mentionnant mon nom',
+        type: VaultProofType.audio,
+        addedAt: DateTime.now().subtract(const Duration(days: 5)),
+        fileSize: '1.2 Mo',
+        fileName: 'audio_1452.m4a',
+      ),
+      VaultProof(
+        id: '3',
+        title: 'Signalement Instagram',
+        description: 'Copie PDF du rapport de harcèlement envoyé au support',
+        type: VaultProofType.document,
+        addedAt: DateTime.now().subtract(const Duration(days: 10)),
+        fileSize: '340 Ko',
+        fileName: 'rapport_insta.pdf',
+      ),
+    ]);
   }
 
   @override
   void dispose() {
-    _tabController.dispose();
+    _pageAnimController.dispose();
+    _pinController.dispose();
     super.dispose();
   }
 
-  List<VaultProof> _filteredProofs(int tabIndex) {
-    if (tabIndex == 0) return _proofs;
-    return _proofs.where((p) => p.type == _tabs[tabIndex - 1]).toList();
+  List<VaultProof> _filteredProofs() {
+    if (_selectedFilterIndex == 0) return _proofs;
+    return _proofs.where((p) => p.type == _filters[_selectedFilterIndex]).toList();
   }
 
   String _formatDate(DateTime dt) =>
@@ -115,28 +166,22 @@ class _UserVaultScreenState extends State<UserVaultScreen>
   }
 
   Future<void> _addScreenshot() async {
-    final XFile? image = await _imagePicker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 85,
-    );
+    final XFile? image = await _imagePicker.pickImage(source: ImageSource.gallery, imageQuality: 85);
     if (image == null) return;
-    _showAddProofSheet(File(image.path), VaultProofType.screenshot, p.basename(image.path));
+    if (mounted) _showAddProofSheet(File(image.path), VaultProofType.screenshot, p.basename(image.path));
   }
 
   Future<void> _addPhoto() async {
-    final XFile? image = await _imagePicker.pickImage(
-      source: ImageSource.camera,
-      imageQuality: 85,
-    );
+    final XFile? image = await _imagePicker.pickImage(source: ImageSource.camera, imageQuality: 85);
     if (image == null) return;
-    _showAddProofSheet(File(image.path), VaultProofType.photo, p.basename(image.path));
+    if (mounted) _showAddProofSheet(File(image.path), VaultProofType.photo, p.basename(image.path));
   }
 
   Future<void> _addAudio() async {
     final result = await FilePicker.platform.pickFiles(type: FileType.audio);
     if (result == null || result.files.single.path == null) return;
     final file = File(result.files.single.path!);
-    _showAddProofSheet(file, VaultProofType.audio, result.files.single.name);
+    if (mounted) _showAddProofSheet(file, VaultProofType.audio, result.files.single.name);
   }
 
   Future<void> _addDocument() async {
@@ -146,7 +191,7 @@ class _UserVaultScreenState extends State<UserVaultScreen>
     );
     if (result == null || result.files.single.path == null) return;
     final file = File(result.files.single.path!);
-    _showAddProofSheet(file, VaultProofType.document, result.files.single.name);
+    if (mounted) _showAddProofSheet(file, VaultProofType.document, result.files.single.name);
   }
 
   void _showAddProofSheet(File file, VaultProofType type, String fileName) {
@@ -156,7 +201,7 @@ class _UserVaultScreenState extends State<UserVaultScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: _cardColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       ),
@@ -183,8 +228,8 @@ class _UserVaultScreenState extends State<UserVaultScreen>
                 ),
                 const SizedBox(width: 12),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text("Documenter la preuve", style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.textDark)),
-                  Text(fileName, style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textLight), overflow: TextOverflow.ellipsis),
+                  Text("Documenter la preuve", style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16, color: _textDark)),
+                  Text(fileName, style: GoogleFonts.inter(fontSize: 11, color: _textLight), overflow: TextOverflow.ellipsis),
                 ])),
               ]),
               const SizedBox(height: 20),
@@ -194,7 +239,7 @@ class _UserVaultScreenState extends State<UserVaultScreen>
               const SizedBox(height: 10),
               Text(
                 "💡 Soyez précis : notez la date de l'incident, la plateforme (Instagram, WhatsApp...)\net le nom de l'auteur si vous le connaissez.",
-                style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textLight, height: 1.5),
+                style: GoogleFonts.inter(fontSize: 11, color: _textLight, height: 1.5),
               ),
               const SizedBox(height: 20),
               SizedBox(
@@ -216,12 +261,12 @@ class _UserVaultScreenState extends State<UserVaultScreen>
                     Navigator.pop(ctx);
                     _showSuccessSnackbar(type);
                   },
-                  icon: const Icon(Icons.lock_rounded, color: Colors.white, size: 18),
-                  label: Text("Sauvegarder dans le Coffre", style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.bold)),
+                  icon: const Icon(Icons.lock_rounded, color: _cardColor, size: 18),
+                  label: Text("Sauvegarder dans le Coffre", style: GoogleFonts.inter(color: _cardColor, fontWeight: FontWeight.w600)),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF293241),
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                    backgroundColor: _primary,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                 ),
               ),
@@ -235,18 +280,18 @@ class _UserVaultScreenState extends State<UserVaultScreen>
   Widget _buildSheetInput(TextEditingController ctrl, String hint, IconData icon, {int maxLines = 1}) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.scaffoldBackground,
-        borderRadius: BorderRadius.circular(15),
+        color: _cardColor,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.grey.withOpacity(0.2)),
       ),
       child: TextField(
         controller: ctrl,
         maxLines: maxLines,
-        style: GoogleFonts.poppins(fontSize: 14),
+        style: GoogleFonts.inter(fontSize: 14),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: GoogleFonts.poppins(color: AppColors.textLight, fontSize: 13),
-          prefixIcon: Padding(padding: EdgeInsets.only(top: maxLines > 1 ? 12 : 0), child: Icon(icon, color: AppColors.textLight, size: 19)),
+          hintStyle: GoogleFonts.inter(color: _textLight, fontSize: 13),
+          prefixIcon: Padding(padding: EdgeInsets.only(top: maxLines > 1 ? 12 : 0), child: Icon(icon, color: _textLight, size: 19)),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.all(16),
         ),
@@ -260,11 +305,11 @@ class _UserVaultScreenState extends State<UserVaultScreen>
         content: Row(children: [
           const Icon(Icons.check_circle_rounded, color: Colors.white),
           const SizedBox(width: 10),
-          Text("${type.label} ajoutée au coffre.", style: GoogleFonts.poppins(color: Colors.white)),
+          Text("${type.label} ajoutée au coffre.", style: GoogleFonts.inter(color: Colors.white)),
         ]),
-        backgroundColor: const Color(0xFF293241),
+        backgroundColor: _success,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     );
   }
@@ -274,18 +319,50 @@ class _UserVaultScreenState extends State<UserVaultScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text("Supprimer cette preuve ?", style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
-        content: Text("Cette action est irréversible. La preuve \"${proof.title}\" sera définitivement supprimée du coffre.", style: GoogleFonts.poppins()),
+        title: Text("Supprimer cette preuve ?", style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        content: Text("Cette action est irréversible. La preuve \"${proof.title}\" sera définitivement supprimée du coffre.", style: GoogleFonts.inter()),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text("Annuler", style: GoogleFonts.poppins())),
-          TextButton(
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text("Annuler", style: GoogleFonts.inter(color: _textLight))),
+          ElevatedButton(
             onPressed: () {
               setState(() => _proofs.remove(proof));
               Navigator.pop(ctx);
             },
-            child: Text("Supprimer", style: GoogleFonts.poppins(color: Colors.red, fontWeight: FontWeight.bold)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            child: Text("Supprimer", style: GoogleFonts.inter(color: _cardColor, fontWeight: FontWeight.w600)),
           ),
         ],
+      ),
+    );
+  }
+  
+  void _showAddBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: _cardColor,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(10)))),
+            const SizedBox(height: 24),
+            Text("Ajouter une preuve", style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 20, color: _textDark)),
+            const SizedBox(height: 8),
+            Text("Quel type de preuve souhaitez-vous documenter ?", style: GoogleFonts.inter(fontSize: 14, color: _textLight)),
+            const SizedBox(height: 24),
+            _VaultOptionTile(icon: Icons.screenshot_monitor_rounded, label: "Capture d'écran (galerie)", sublabel: "Message, commentaire, publication...", color: const Color(0xFF1565C0), onTap: () { Navigator.pop(ctx); _addScreenshot(); }),
+            _VaultOptionTile(icon: Icons.camera_alt_rounded, label: "Prendre une photo", sublabel: "Affiche, courrier, écran physique...", color: const Color(0xFF2E7D32), onTap: () { Navigator.pop(ctx); _addPhoto(); }),
+            _VaultOptionTile(icon: Icons.mic_rounded, label: "Fichier audio", sublabel: "Voix, vocal WhatsApp, enregistrement...", color: const Color(0xFFE65100), onTap: () { Navigator.pop(ctx); _addAudio(); }),
+            _VaultOptionTile(icon: Icons.description_rounded, label: "Document", sublabel: "PDF, courrier numérique, rapport...", color: const Color(0xFF4F46E5), onTap: () { Navigator.pop(ctx); _addDocument(); }),
+            const SizedBox(height: 16),
+          ],
+        ),
       ),
     );
   }
@@ -293,138 +370,339 @@ class _UserVaultScreenState extends State<UserVaultScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
-      body: NestedScrollView(
-        headerSliverBuilder: (context, innerBoxIsScrolled) => [
-          SliverAppBar(
-            expandedHeight: 200,
-            floating: false,
-            pinned: true,
-            backgroundColor: const Color(0xFF293241),
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Color(0xFF3D5A80), Color(0xFF293241)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(25, 60, 25, 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(children: [
-                          const Icon(Icons.shield_rounded, color: Colors.white, size: 28),
-                          const SizedBox(width: 10),
-                          Text("Coffre de Preuves", style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 22)),
-                        ]),
-                        const SizedBox(height: 8),
-                        Text(
-                          "${_proofs.length} preuve${_proofs.length > 1 ? 's' : ''} sécurisée${_proofs.length > 1 ? 's' : ''}",
-                          style: GoogleFonts.poppins(color: Colors.white.withOpacity(0.7), fontSize: 13),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            bottom: TabBar(
-              controller: _tabController,
-              isScrollable: true,
-              indicatorColor: Colors.white,
-              indicatorWeight: 3,
-              labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 12),
-              unselectedLabelStyle: GoogleFonts.poppins(fontSize: 12),
-              labelColor: Colors.white,
-              unselectedLabelColor: Colors.white.withOpacity(0.55),
-              tabs: const [
-                Tab(text: "Tout"),
-                Tab(text: "Captures"),
-                Tab(text: "Photos"),
-                Tab(text: "Audio"),
-                Tab(text: "Documents"),
-              ],
-            ),
-          ),
-        ],
-        body: TabBarView(
-          controller: _tabController,
-          children: List.generate(5, (tabIndex) {
-            final filtered = _filteredProofs(tabIndex);
-            if (filtered.isEmpty) return _buildEmptyState(tabIndex);
-            return ListView.builder(
-              padding: const EdgeInsets.all(20),
-              itemCount: filtered.length,
-              itemBuilder: (ctx, i) => _ProofCard(
-                proof: filtered[i],
-                formatDate: _formatDate,
-                onDelete: () => _showDeleteConfirm(filtered[i]),
-                onFlag: () => setState(() => filtered[i].isFlagged = !filtered[i].isFlagged),
-              ),
-            );
-          }),
-        ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _showAddBottomSheet,
-        backgroundColor: const Color(0xFF3D5A80),
-        icon: const Icon(Icons.add_rounded, color: Colors.white),
-        label: Text("Ajouter une preuve", style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w600)),
+      backgroundColor: _bgColor,
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 500),
+        transitionBuilder: (Widget child, Animation<double> animation) {
+          return FadeTransition(opacity: animation, child: child);
+        },
+        child: _isUnlocked ? _buildVaultContent() : _buildPinScreen(),
       ),
     );
   }
 
-  Widget _buildEmptyState(int tabIndex) {
-    final labels = ["preuve", "capture d'écran", "photo", "fichier audio", "document"];
+  Widget _buildPinScreen() {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(40),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.folder_open_rounded, color: Colors.grey[300], size: 70),
-            const SizedBox(height: 20),
-            Text("Aucune ${labels[tabIndex]}", style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textDark)),
-            const SizedBox(height: 8),
-            Text(
-              "Appuyez sur \"Ajouter une preuve\" pour documenter un incident de harcèlement ou de violence.",
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textLight, height: 1.5),
-            ),
-          ],
+      key: const ValueKey("pin_screen"),
+      child: Container(
+        width: 350,
+        padding: const EdgeInsets.all(32),
+        decoration: BoxDecoration(
+          color: _cardColor,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 20, offset: const Offset(0, 10))],
         ),
-      ),
-    );
-  }
-
-  void _showAddBottomSheet() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(30))),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(25),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(10)))),
-            const SizedBox(height: 20),
-            Text("Ajouter une preuve", style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.textDark)),
-            const SizedBox(height: 5),
-            Text("Quel type de preuve souhaitez-vous documenter ?", style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textLight)),
-            const SizedBox(height: 20),
-            _VaultOptionTile(icon: Icons.screenshot_monitor_rounded, label: "Capture d'écran (galerie)", sublabel: "Message, commentaire, publication...", color: const Color(0xFF1565C0), onTap: () { Navigator.pop(ctx); _addScreenshot(); }),
-            _VaultOptionTile(icon: Icons.camera_alt_rounded, label: "Prendre une photo", sublabel: "Affiche, courrier, écran physique...", color: const Color(0xFF2E7D32), onTap: () { Navigator.pop(ctx); _addPhoto(); }),
-            _VaultOptionTile(icon: Icons.mic_rounded, label: "Fichier audio", sublabel: "Voix, vocal WhatsApp, enregistrement...", color: const Color(0xFFBF360C), onTap: () { Navigator.pop(ctx); _addAudio(); }),
-            _VaultOptionTile(icon: Icons.description_rounded, label: "Document", sublabel: "PDF, courrier numérique, rapport...", color: const Color(0xFF6A1B9A), onTap: () { Navigator.pop(ctx); _addDocument(); }),
-            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: _primary.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.lock_rounded, size: 40, color: _primary),
+            ),
+            const SizedBox(height: 24),
+            Text("Coffre Sécurisé", style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.bold, color: _textDark)),
+            const SizedBox(height: 8),
+            Text("Entrez votre code PIN à 6 chiffres", style: GoogleFonts.inter(color: _textLight, fontSize: 14)),
+            const SizedBox(height: 32),
+            TextField(
+              controller: _pinController,
+              keyboardType: TextInputType.number,
+              obscureText: true,
+              maxLength: 6,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.outfit(fontSize: 24, letterSpacing: 10, fontWeight: FontWeight.bold),
+              decoration: InputDecoration(
+                counterText: "",
+                filled: true,
+                fillColor: _bgColor,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                errorText: _pinError ? "Code PIN incorrect" : null,
+              ),
+              onChanged: (val) {
+                if (_pinError) setState(() => _pinError = false);
+                if (val.length == 6) {
+                  if (val == "098765") {
+                    setState(() => _isUnlocked = true);
+                  } else {
+                    setState(() {
+                      _pinError = true;
+                      _pinController.clear();
+                    });
+                  }
+                }
+              },
+            ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildVaultContent() {
+    return AnimatedBuilder(
+      key: const ValueKey("vault_content"),
+      animation: _pageAnimController,
+        builder: (context, child) {
+          return FadeTransition(
+            opacity: CurvedAnimation(parent: _pageAnimController, curve: Curves.easeOut),
+            child: SlideTransition(
+              position: Tween<Offset>(begin: const Offset(0, 0.05), end: Offset.zero)
+                  .animate(CurvedAnimation(parent: _pageAnimController, curve: Curves.easeOut)),
+              child: child,
+            ),
+          );
+        },
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header Responsive
+              LayoutBuilder(builder: (context, constraints) {
+                bool isMobile = constraints.maxWidth < 600;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(colors: [_primary, _primaryLight]),
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: const Icon(Icons.shield_rounded, color: _cardColor, size: 28),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Coffre Numérique', style: GoogleFonts.outfit(fontSize: isMobile ? 24 : 28, fontWeight: FontWeight.bold, color: _textDark)),
+                              if (!isMobile)
+                                Text('Vos preuves sont chiffrées, horodatées et sécurisées', style: GoogleFonts.inter(fontSize: 15, color: _textLight)),
+                            ],
+                          ),
+                        ),
+                        if (!isMobile)
+                          ElevatedButton.icon(
+                            onPressed: _showAddBottomSheet,
+                            icon: const Icon(Icons.add_rounded, size: 20),
+                            label: Text("Nouvelle Preuve", style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _primary,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              elevation: 0,
+                            ),
+                          ),
+                      ],
+                    ),
+                    if (isMobile) ...[
+                      const SizedBox(height: 8),
+                      Text('Vos preuves sont chiffrées, horodatées et sécurisées', style: GoogleFonts.inter(fontSize: 14, color: _textLight)),
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: _showAddBottomSheet,
+                          icon: const Icon(Icons.add_rounded, size: 20),
+                          label: Text("Nouvelle Preuve", style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _primary,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            elevation: 0,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                );
+              }),
+              
+              const SizedBox(height: 32),
+              
+              // Stats Row
+              LayoutBuilder(builder: (context, constraints) {
+                if (constraints.maxWidth < 600) {
+                  return Column(
+                    children: [
+                      Row(
+                        children: [
+                          _buildStatCard("Total", _proofs.length.toString(), Icons.folder_zip_rounded, const Color(0xFF1565C0)),
+                          const SizedBox(width: 16),
+                          _buildStatCard("Signalés", _proofs.where((p) => p.isFlagged).length.toString(), Icons.flag_rounded, Colors.red),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          _buildStatCard("Images", _proofs.where((p) => p.type == VaultProofType.photo || p.type == VaultProofType.screenshot).length.toString(), Icons.image_rounded, Colors.green),
+                          const SizedBox(width: 16),
+                          _buildStatCard("Audios", _proofs.where((p) => p.type == VaultProofType.audio).length.toString(), Icons.mic_rounded, const Color(0xFFE65100)),
+                        ]
+                      )
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    _buildStatCard("Total", _proofs.length.toString(), Icons.folder_zip_rounded, const Color(0xFF1565C0)),
+                    const SizedBox(width: 16),
+                    _buildStatCard("Signalés", _proofs.where((p) => p.isFlagged).length.toString(), Icons.flag_rounded, Colors.red),
+                    const SizedBox(width: 16),
+                    _buildStatCard("Images", _proofs.where((p) => p.type == VaultProofType.photo || p.type == VaultProofType.screenshot).length.toString(), Icons.image_rounded, Colors.green),
+                    const SizedBox(width: 16),
+                    _buildStatCard("Audios", _proofs.where((p) => p.type == VaultProofType.audio).length.toString(), Icons.mic_rounded, const Color(0xFFE65100)),
+                  ],
+                );
+              }),
+              
+              const SizedBox(height: 32),
+              
+              // Filters
+              SizedBox(
+                height: 40,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: _filters.length,
+                  itemBuilder: (ctx, i) {
+                    final isSelected = _selectedFilterIndex == i;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: ChoiceChip(
+                        label: Text(_filterLabels[i], style: GoogleFonts.inter(fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500)),
+                        selected: isSelected,
+                        onSelected: (val) => setState(() => _selectedFilterIndex = i),
+                        selectedColor: _primary,
+                        backgroundColor: _cardColor,
+                        side: BorderSide(color: isSelected ? _primary : Colors.grey.withOpacity(0.2)),
+                        labelStyle: TextStyle(color: isSelected ? Colors.white : _textLight),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      ),
+                    );
+                  }
+                )
+              ),
+              
+              const SizedBox(height: 24),
+              
+              // Proofs Grid
+              _buildProofsGrid(),
+            ],
+          ),
+        ),
+      );
+  }
+  
+  Widget _buildStatCard(String title, String value, IconData icon, Color color) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: _cardColor,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10, offset: const Offset(0, 5))],
+          border: Border.all(color: Colors.grey.withOpacity(0.05)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: color, size: 24),
+            ),
+            const SizedBox(width: 16),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: GoogleFonts.inter(fontSize: 14, color: _textLight, fontWeight: FontWeight.w500)),
+                Text(value, style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.bold, color: _textDark)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProofsGrid() {
+    final filtered = _filteredProofs();
+    if (filtered.isEmpty) return _buildEmptyState();
+
+    return LayoutBuilder(builder: (context, constraints) {
+      int cols = constraints.maxWidth > 1100 ? 3 : (constraints.maxWidth > 700 ? 2 : 1);
+      double width = (constraints.maxWidth - (20 * (cols - 1))) / cols;
+      
+      return Wrap(
+        spacing: 20,
+        runSpacing: 20,
+        children: filtered.map((p) => SizedBox(
+          width: width,
+          child: _AnimatedProofCard(
+            proof: p,
+            index: filtered.indexOf(p),
+            formatDate: _formatDate,
+            onDelete: () => _showDeleteConfirm(p),
+            onFlag: () => setState(() => p.isFlagged = !p.isFlagged),
+          )
+        )).toList(),
+      );
+    });
+  }
+  
+  Widget _buildEmptyState() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 60),
+      decoration: BoxDecoration(
+        color: _cardColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.grey.withOpacity(0.2), style: BorderStyle.solid),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: _primary.withOpacity(0.05),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.folder_open_rounded, size: 60, color: _primary),
+          ),
+          const SizedBox(height: 24),
+          Text("Aucune preuve trouvée", style: GoogleFonts.outfit(fontSize: 22, fontWeight: FontWeight.bold, color: _textDark)),
+          const SizedBox(height: 12),
+          Text("Ajoutez des captures d'écran, photos ou mémos vocaux\npour conserver vos preuves en toute sécurité.", 
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(fontSize: 15, color: _textLight)
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: _showAddBottomSheet,
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: Text("Ajouter une preuve", style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+            style: ElevatedButton.styleFrom(
+               backgroundColor: _cardColor,
+               foregroundColor: _primary,
+               side: const BorderSide(color: _primary),
+               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+               elevation: 0,
+            ),
+          )
+        ]
       ),
     );
   }
@@ -447,26 +725,89 @@ class _VaultOptionTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(15),
+        margin: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.05),
-          borderRadius: BorderRadius.circular(15),
+          color: color.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: color.withOpacity(0.2)),
         ),
         child: Row(children: [
           Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
-            child: Icon(icon, color: color, size: 22),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: color.withOpacity(0.15), borderRadius: BorderRadius.circular(12)),
+            child: Icon(icon, color: color, size: 24),
           ),
-          const SizedBox(width: 15),
+          const SizedBox(width: 16),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textDark)),
-            Text(sublabel, style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textLight)),
+            Text(label, style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 15, color: _textDark)),
+            Text(sublabel, style: GoogleFonts.inter(fontSize: 12, color: _textLight)),
           ])),
           Icon(Icons.chevron_right_rounded, color: color),
         ]),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ANIMATED PROOF CARD WRAPPER
+// ─────────────────────────────────────────────────────────────────────────────
+class _AnimatedProofCard extends StatefulWidget {
+  final VaultProof proof;
+  final int index;
+  final String Function(DateTime) formatDate;
+  final VoidCallback onDelete;
+  final VoidCallback onFlag;
+
+  const _AnimatedProofCard({
+    required this.proof,
+    required this.index,
+    required this.formatDate,
+    required this.onDelete,
+    required this.onFlag,
+  });
+
+  @override
+  State<_AnimatedProofCard> createState() => _AnimatedProofCardState();
+}
+
+class _AnimatedProofCardState extends State<_AnimatedProofCard>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _ctrl;
+  late Animation<double> _opacity;
+  late Animation<Offset> _slide;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
+    _opacity = CurvedAnimation(parent: _ctrl, curve: Curves.easeOut);
+    _slide = Tween<Offset>(begin: const Offset(0, 0.1), end: Offset.zero)
+        .animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic));
+    Future.delayed(Duration(milliseconds: widget.index * 60), () {
+      if (mounted) _ctrl.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _opacity,
+      child: SlideTransition(
+        position: _slide,
+        child: _ProofCard(
+          proof: widget.proof,
+          formatDate: widget.formatDate,
+          onDelete: widget.onDelete,
+          onFlag: widget.onFlag,
+        ),
       ),
     );
   }
@@ -489,88 +830,91 @@ class _ProofCard extends StatelessWidget {
     final color = proof.type.color;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 15, offset: const Offset(0, 6))],
-        border: proof.isFlagged ? Border.all(color: Colors.red, width: 2) : Border.all(color: color.withOpacity(0.15)),
+        color: _cardColor,
+        borderRadius: BorderRadius.circular(20),
+        border: proof.isFlagged ? Border.all(color: Colors.red, width: 2) : Border.all(color: Colors.grey.withOpacity(0.05)),
+        boxShadow: [
+          BoxShadow(color: Colors.grey.withOpacity(0.05), blurRadius: 15, offset: const Offset(0, 8)),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (isImage)
             ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-              child: Image.file(proof.file!, height: 180, width: double.infinity, fit: BoxFit.cover),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+              child: Image.file(proof.file!, height: 160, width: double.infinity, fit: BoxFit.cover),
             ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(proof.type.icon, color: color, size: 13),
-                      const SizedBox(width: 5),
-                      Text(proof.type.label, style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold, color: color)),
+                      Icon(proof.type.icon, color: color, size: 14),
+                      const SizedBox(width: 6),
+                      Text(proof.type.label, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
                     ]),
                   ),
                   if (proof.isFlagged) ...[
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 10),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(color: Colors.red.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(color: Colors.red.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         const Icon(Icons.flag_rounded, color: Colors.red, size: 12),
                         const SizedBox(width: 4),
-                        Text("Signalé", style: GoogleFonts.poppins(fontSize: 10, color: Colors.red, fontWeight: FontWeight.bold)),
+                        Text("Signalé", style: GoogleFonts.inter(fontSize: 11, color: Colors.red, fontWeight: FontWeight.w600)),
                       ]),
                     ),
                   ],
                   const Spacer(),
                   PopupMenuButton<String>(
-                    icon: Icon(Icons.more_vert_rounded, color: AppColors.textLight, size: 20),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                    icon: Icon(Icons.more_vert_rounded, color: _textLight, size: 22),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     onSelected: (v) {
                       if (v == 'flag') onFlag();
                       if (v == 'delete') onDelete();
                     },
                     itemBuilder: (_) => [
-                      PopupMenuItem(value: 'flag', child: Row(children: [Icon(Icons.flag_rounded, color: Colors.orange, size: 18), const SizedBox(width: 10), Text(proof.isFlagged ? "Retirer le signalement" : "Marquer comme urgent", style: GoogleFonts.poppins())])),
-                      PopupMenuItem(value: 'delete', child: Row(children: [const Icon(Icons.delete_rounded, color: Colors.red, size: 18), const SizedBox(width: 10), Text("Supprimer", style: GoogleFonts.poppins(color: Colors.red))])),
+                      PopupMenuItem(value: 'flag', child: Row(children: [Icon(Icons.flag_rounded, color: Colors.teal, size: 18), const SizedBox(width: 10), Text(proof.isFlagged ? "Retirer le signalement" : "Marquer comme urgent", style: GoogleFonts.inter())])),
+                      PopupMenuItem(value: 'delete', child: Row(children: [const Icon(Icons.delete_rounded, color: Colors.red, size: 18), const SizedBox(width: 10), Text("Supprimer", style: GoogleFonts.inter(color: Colors.red))])),
                     ],
                   ),
                 ]),
-                const SizedBox(height: 10),
-                Text(proof.title, style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textDark)),
-                if (proof.description.isNotEmpty) ...[
-                  const SizedBox(height: 5),
-                  Text(proof.description, style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textLight, height: 1.4), maxLines: 3, overflow: TextOverflow.ellipsis),
-                ],
                 const SizedBox(height: 12),
+                Text(proof.title, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16, color: _textDark)),
+                if (proof.description.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(proof.description, style: GoogleFonts.inter(fontSize: 14, color: _textLight, height: 1.5), maxLines: 3, overflow: TextOverflow.ellipsis),
+                ],
+                const SizedBox(height: 16),
                 Divider(color: Colors.grey.withOpacity(0.1)),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 Row(children: [
-                  const Icon(Icons.access_time_rounded, size: 13, color: AppColors.textLight),
-                  const SizedBox(width: 4),
-                  Text("Ajouté le ${formatDate(proof.addedAt)}", style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textLight)),
-                  if (proof.fileSize != null) ...[
-                    const SizedBox(width: 12),
-                    const Icon(Icons.folder_rounded, size: 13, color: AppColors.textLight),
-                    const SizedBox(width: 4),
-                    Text(proof.fileSize!, style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textLight)),
-                  ],
+                  const Icon(Icons.access_time_rounded, size: 14, color: _textLight),
+                  const SizedBox(width: 6),
+                  Text("Ajouté le ${formatDate(proof.addedAt)}", style: GoogleFonts.inter(fontSize: 12, color: _textLight)),
                 ]),
-                if (proof.fileName != null && !isImage) ...[
-                  const SizedBox(height: 6),
+                if (proof.fileSize != null || (proof.fileName != null && !isImage)) ...[
+                  const SizedBox(height: 8),
                   Row(children: [
-                    const Icon(Icons.attach_file_rounded, size: 13, color: AppColors.textLight),
-                    const SizedBox(width: 4),
-                    Expanded(child: Text(proof.fileName!, style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textLight), overflow: TextOverflow.ellipsis)),
+                    if (proof.fileSize != null) ...[
+                      const Icon(Icons.folder_rounded, size: 14, color: _textLight),
+                      const SizedBox(width: 6),
+                      Text(proof.fileSize!, style: GoogleFonts.inter(fontSize: 12, color: _textLight)),
+                      const SizedBox(width: 16),
+                    ],
+                    if (proof.fileName != null && !isImage) ...[
+                      const Icon(Icons.attach_file_rounded, size: 14, color: _textLight),
+                      const SizedBox(width: 6),
+                      Expanded(child: Text(proof.fileName!, style: GoogleFonts.inter(fontSize: 12, color: _textLight), overflow: TextOverflow.ellipsis)),
+                    ],
                   ]),
                 ],
               ],

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:go_router/go_router.dart';
+import '../../../core/theme/app_colors.dart';
 import 'auth_screen.dart';
 
 class LandingScreen extends StatefulWidget {
@@ -11,10 +13,10 @@ class LandingScreen extends StatefulWidget {
 
 class _LandingScreenState extends State<LandingScreen> {
   // Palette violette/magenta (cohérente avec l'écran de connexion)
-  final Color primary = const Color(0xFF9B27AF);
-  final Color primaryLight = const Color(0xFFD500F9);
-  final Color textDark = const Color(0xFF1E1E24);
-  final Color textLight = const Color(0xFF6B7280);
+  final Color primary = AppColors.primaryPurple;
+  final Color primaryLight = AppColors.blobPurple;
+  final Color textDark = AppColors.textDark;
+  final Color textLight = AppColors.textLight;
   // getter pour compatibilité avec les anciens usages
   Color get primaryBlue => primary;
 
@@ -25,7 +27,7 @@ class _LandingScreenState extends State<LandingScreen> {
     final isMobile = width < 600;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F5FF), // Fond lavande léger
+      backgroundColor: AppColors.scaffoldBackground, // Fond lavande léger
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -86,9 +88,7 @@ class _LandingScreenState extends State<LandingScreen> {
               if (!isMobile)
                 OutlinedButton(
                   onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const AuthScreen(initialIsLogin: true)),
-                    );
+                    context.go('/login');
                   },
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: Color(0xFFE5E7EB)),
@@ -108,9 +108,7 @@ class _LandingScreenState extends State<LandingScreen> {
               if (!isMobile) const SizedBox(width: 16),
               ElevatedButton(
                 onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const AuthScreen(initialIsLogin: false)),
-                  );
+                  context.go('/register');
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primary,
@@ -198,7 +196,7 @@ class _LandingScreenState extends State<LandingScreen> {
           child: Text(
             'Nouveau : IA CamemBERT Intégrée',
             style: GoogleFonts.inter(
-              color: Color(0xFF9C27B0),
+              color: Color(0xFF0284C7),
               fontWeight: FontWeight.w600,
               fontSize: 14,
             ),
@@ -218,7 +216,7 @@ class _LandingScreenState extends State<LandingScreen> {
               const TextSpan(text: 'Naviguez sur les réseaux avec '),
               TextSpan(
                 text: 'confiance',
-                style: TextStyle(color: const Color(0xFF9C27B0)),
+                style: TextStyle(color: const Color(0xFF0284C7)),
               ),
             ],
           ),
@@ -242,9 +240,7 @@ class _LandingScreenState extends State<LandingScreen> {
               width: isMobile ? double.infinity : null,
               child: ElevatedButton(
                 onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const AuthScreen(initialIsLogin: false)),
-                  );
+                  Navigator.of(context).pushNamed('/register');
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primary,
@@ -270,9 +266,7 @@ class _LandingScreenState extends State<LandingScreen> {
               width: isMobile ? double.infinity : null,
               child: OutlinedButton(
                 onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const AuthScreen(initialIsLogin: true)),
-                  );
+                  Navigator.of(context).pushNamed('/login');
                 },
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Color(0xFFE5E7EB)),
@@ -679,7 +673,7 @@ class _LandingScreenState extends State<LandingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: List.generate(5, (index) => const Icon(Icons.star_rounded, color: Colors.amber, size: 20)),
+            children: List.generate(5, (index) => const Icon(Icons.star_rounded, color: Colors.cyan, size: 20)),
           ),
           const SizedBox(height: 16),
           Text(
@@ -745,9 +739,7 @@ class _LandingScreenState extends State<LandingScreen> {
             width: isMobile ? double.infinity : null,
             child: ElevatedButton(
               onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const AuthScreen(initialIsLogin: false)),
-                );
+                Navigator.of(context).pushNamed('/register');
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
