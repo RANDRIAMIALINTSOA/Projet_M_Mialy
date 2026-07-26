@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/responsive.dart';
 import 'package:go_router/go_router.dart';
 
 const _primary = AppColors.sidebarTop;
@@ -65,40 +66,52 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(40, 36, 40, 40),
+      padding: context.pagePadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildHeader(),
-          const SizedBox(height: 40),
-          _buildStatsCards(),
-          const SizedBox(height: 40),
-          _buildActivityTimeline(),
+          _buildHeader(context),
+          SizedBox(height: context.isMobile ? 24 : 40),
+          _buildStatsCards(context),
+          SizedBox(height: context.isMobile ? 24 : 40),
+          _buildActivityTimeline(context),
         ],
       ),
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Historique d\'apprentissage',
-            style: GoogleFonts.outfit(fontSize: 34, fontWeight: FontWeight.bold, color: _textDark)),
-        const SizedBox(height: 10),
+            style: GoogleFonts.outfit(fontSize: context.titleFontSize, fontWeight: FontWeight.bold, color: _textDark)),
+        const SizedBox(height: 8),
         Text('Suivez votre progression et vos accomplissements dans les modules éducatifs.',
-            style: GoogleFonts.inter(fontSize: 16, color: _textLight, height: 1.6)),
+            style: GoogleFonts.inter(fontSize: context.subtitleFontSize, color: _textLight, height: 1.6)),
       ],
     );
   }
 
-  Widget _buildStatsCards() {
+  Widget _buildStatsCards(BuildContext context) {
     final totalLessons = _activities.where((a) => a.type == ActivityType.lesson && a.completed == true).length;
     final totalQuizzes = _activities.where((a) => a.type == ActivityType.quiz).length;
     final passedQuizzes = _activities.where((a) => a.type == ActivityType.quiz && a.passed == true).length;
     final totalDuration = _activities.where((a) => a.type == ActivityType.lesson).fold<int>(
       0, (sum, a) => sum + (a.duration ?? 0),
     );
+
+    if (context.isMobile) {
+      return Column(
+        children: [
+          _StatCard(icon: Icons.school_rounded, label: 'Cours complétés', value: '$totalLessons', color: _primary),
+          const SizedBox(height: 16),
+          _StatCard(icon: Icons.quiz_rounded, label: 'Quiz réussis', value: '$passedQuizzes/$totalQuizzes', color: const Color(0xFF00C853)),
+          const SizedBox(height: 16),
+          _StatCard(icon: Icons.access_time_rounded, label: 'Temps d\'étude', value: '${totalDuration}min', color: const Color(0xFF2196F3)),
+        ],
+      );
+    }
 
     return Row(
       children: [
@@ -132,12 +145,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
-  Widget _buildActivityTimeline() {
+  Widget _buildActivityTimeline(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Activités récentes',
-            style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.bold, color: _textDark)),
+            style: GoogleFonts.outfit(fontSize: context.isMobile ? 20 : 24, fontWeight: FontWeight.bold, color: _textDark)),
         const SizedBox(height: 24),
         ...List.generate(_activities.length, (index) {
           final activity = _activities[index];
@@ -163,11 +176,12 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = context.isMobile;
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(isMobile ? 16 : 24),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(isMobile ? 16 : 20),
         border: Border.all(color: color.withOpacity(0.2)),
         boxShadow: [
           BoxShadow(color: color.withOpacity(0.1), blurRadius: 20, offset: const Offset(0, 8)),
@@ -177,17 +191,17 @@ class _StatCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.all(isMobile ? 10 : 12),
             decoration: BoxDecoration(
               color: color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, color: color, size: 24),
+            child: Icon(icon, color: color, size: isMobile ? 20 : 24),
           ),
-          const SizedBox(height: 16),
-          Text(value, style: GoogleFonts.outfit(fontSize: 28, fontWeight: FontWeight.bold, color: _textDark)),
+          const SizedBox(height: 12),
+          Text(value, style: GoogleFonts.outfit(fontSize: isMobile ? 22 : 28, fontWeight: FontWeight.bold, color: _textDark)),
           const SizedBox(height: 4),
-          Text(label, style: GoogleFonts.inter(fontSize: 14, color: _textLight)),
+          Text(label, style: GoogleFonts.inter(fontSize: isMobile ? 12 : 14, color: _textLight)),
         ],
       ),
     );
@@ -202,8 +216,9 @@ class _ActivityTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = context.isMobile;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.only(bottom: 20),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -211,8 +226,8 @@ class _ActivityTile extends StatelessWidget {
           Column(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: isMobile ? 36 : 40,
+                height: isMobile ? 36 : 40,
                 decoration: BoxDecoration(
                   color: activity.type == ActivityType.lesson ? _primary : const Color(0xFF00C853),
                   shape: BoxShape.circle,
@@ -220,25 +235,25 @@ class _ActivityTile extends StatelessWidget {
                 child: Icon(
                   activity.type == ActivityType.lesson ? Icons.play_arrow_rounded : Icons.quiz_rounded,
                   color: Colors.white,
-                  size: 20,
+                  size: isMobile ? 16 : 20,
                 ),
               ),
               if (showLine)
                 Container(
                   width: 2,
-                  height: 60,
+                  height: 50,
                   color: Colors.grey.withOpacity(0.2),
                 ),
             ],
           ),
-          const SizedBox(width: 20),
+          const SizedBox(width: 12),
           // Content
           Expanded(
             child: Container(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(isMobile ? 14 : 20),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(isMobile ? 14 : 16),
                 border: Border.all(color: Colors.grey.withOpacity(0.1)),
                 boxShadow: [
                   BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10),
@@ -253,41 +268,41 @@ class _ActivityTile extends StatelessWidget {
                       Text(
                         activity.type == ActivityType.lesson ? 'Cours' : 'Quiz',
                         style: GoogleFonts.inter(
-                          fontSize: 12,
+                          fontSize: isMobile ? 11 : 12,
                           fontWeight: FontWeight.w600,
                           color: activity.type == ActivityType.lesson ? _primary : const Color(0xFF00C853),
                         ),
                       ),
                       Text(
                         _formatDate(activity.date),
-                        style: GoogleFonts.inter(fontSize: 12, color: _textLight),
+                        style: GoogleFonts.inter(fontSize: isMobile ? 11 : 12, color: _textLight),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(
                     activity.title,
-                    style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600, color: _textDark),
+                    style: GoogleFonts.outfit(fontSize: isMobile ? 14 : 16, fontWeight: FontWeight.w600, color: _textDark),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     activity.moduleTitle,
-                    style: GoogleFonts.inter(fontSize: 14, color: _textLight),
+                    style: GoogleFonts.inter(fontSize: isMobile ? 12 : 14, color: _textLight),
                   ),
                   if (activity.type == ActivityType.quiz) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     Row(
                       children: [
                         Icon(
                           activity.passed == true ? Icons.check_circle_rounded : Icons.cancel_rounded,
                           color: activity.passed == true ? const Color(0xFF00C853) : const Color(0xFFFF5252),
-                          size: 16,
+                          size: 14,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           '${activity.score}/${activity.totalQuestions} bonnes réponses',
                           style: GoogleFonts.inter(
-                            fontSize: 13,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: activity.passed == true ? const Color(0xFF00C853) : const Color(0xFFFF5252),
                           ),
@@ -296,14 +311,14 @@ class _ActivityTile extends StatelessWidget {
                     ),
                   ],
                   if (activity.type == ActivityType.lesson && activity.duration != null) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     Row(
                       children: [
-                        Icon(Icons.access_time_rounded, color: _textLight, size: 16),
+                        Icon(Icons.access_time_rounded, color: _textLight, size: 14),
                         const SizedBox(width: 6),
                         Text(
                           '${activity.duration} minutes',
-                          style: GoogleFonts.inter(fontSize: 13, color: _textLight),
+                          style: GoogleFonts.inter(fontSize: 12, color: _textLight),
                         ),
                       ],
                     ),
@@ -316,6 +331,7 @@ class _ActivityTile extends StatelessWidget {
       ),
     );
   }
+}
 
   String _formatDate(DateTime date) {
     final now = DateTime.now();
@@ -334,7 +350,6 @@ class _ActivityTile extends StatelessWidget {
       return '${date.day}/${date.month}/${date.year}';
     }
   }
-}
 
 enum ActivityType { lesson, quiz }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../../core/utils/responsive.dart';
 import '../edu_nav.dart';
 import '../edu_data.dart';
 import '../education_content.dart';
@@ -12,14 +13,20 @@ class ModuleDetailView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Color(module.colorHex);
+    final isMobile = context.isMobile;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(40, 36, 40, 40),
+      padding: EdgeInsets.fromLTRB(
+        isMobile ? 16 : 40, 
+        isMobile ? 16 : 36, 
+        isMobile ? 16 : 40, 
+        isMobile ? 16 : 40,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Breadcrumb
           _Breadcrumb(moduleTitle: module.title),
-          const SizedBox(height: 32),
+          const SizedBox(height: 20),
 
           // Layout 2 colonnes sur grand écran
           LayoutBuilder(builder: (context, constraints) {
@@ -35,7 +42,7 @@ class ModuleDetailView extends StatelessWidget {
             }
             return Column(children: [
               _LeftPanel(module: module, color: color),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               _RightPanel(module: module, color: color),
             ]);
           }),
@@ -81,22 +88,23 @@ class _LeftPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = context.isMobile;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Hero card
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(28),
+          padding: EdgeInsets.all(isMobile ? 20 : 28),
           decoration: BoxDecoration(
             gradient: LinearGradient(colors: [color, color.withOpacity(0.7)]),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(context.cardRadius),
             image: DecorationImage(
-              image: const AssetImage('assets/images/edu_bg.png'),
+              image: AssetImage(module.imagePath),
               fit: BoxFit.cover,
               colorFilter: ColorFilter.mode(
-                Colors.black.withOpacity(0.15),
-                BlendMode.dstIn,
+                Colors.black.withOpacity(0.5),
+                BlendMode.darken,
               ),
             ),
           ),
@@ -104,29 +112,29 @@ class _LeftPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(20)),
+                padding: EdgeInsets.symmetric(horizontal: isMobile ? 10 : 12, vertical: isMobile ? 5 : 6),
+                decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(16)),
                 child: Text(module.category,
-                    style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12)),
+                    style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.w600, fontSize: isMobile ? 11 : 12)),
               ),
-              const SizedBox(height: 16),
-              Text(module.title,
-                  style: GoogleFonts.outfit(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
+              Text(module.title,
+                  style: GoogleFonts.outfit(color: Colors.white, fontSize: isMobile ? 20 : 26, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 10),
               Text(module.description,
-                  style: GoogleFonts.inter(color: Colors.white.withOpacity(0.9), fontSize: 14, height: 1.6)),
-              const SizedBox(height: 20),
+                  style: GoogleFonts.inter(color: Colors.white.withOpacity(0.9), fontSize: isMobile ? 13 : 14, height: 1.6)),
+              const SizedBox(height: 16),
               Row(
                 children: [
                   _StatChip(Icons.book_rounded, '${module.lessons.length} cours'),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
                   _StatChip(Icons.quiz_rounded, '${module.quizQuestions.length} questions'),
                 ],
               ),
             ],
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
 
         // Functional test card (if any)
         if (module.functionalTest != null) ...[
@@ -134,7 +142,7 @@ class _LeftPanel extends StatelessWidget {
               style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: kDark)),
           const SizedBox(height: 12),
           InkWell(
-            onTap: () => context.go('/userspace/quiz/module/${module.id}'),
+            onTap: () => context.go('/userspace/education/module/${module.id}/test'),
             borderRadius: BorderRadius.circular(16),
             child: Container(
               padding: const EdgeInsets.all(20),
@@ -207,12 +215,13 @@ class _RightPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = context.isMobile;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Cours disponibles',
-            style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.bold, color: kDark)),
-        const SizedBox(height: 16),
+            style: GoogleFonts.outfit(fontSize: isMobile ? 18 : 20, fontWeight: FontWeight.bold, color: kDark)),
+        const SizedBox(height: 12),
         ...List.generate(module.lessons.length, (i) => _LessonTile(
           lesson: module.lessons[i], 
           index: i, 
@@ -221,19 +230,19 @@ class _RightPanel extends StatelessWidget {
             context.go('/userspace/education/module/${module.id}/lesson/$i');
           },
         )),
-        const SizedBox(height: 32),
+        const SizedBox(height: 24),
         // Evaluation button
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
             onPressed: () => context.go('/userspace/quiz/module/${module.id}'),
-            icon: const Icon(Icons.quiz_rounded, color: Colors.white),
+            icon: Icon(Icons.quiz_rounded, color: Colors.white, size: isMobile ? 18 : 20),
             label: Text('Passer l\'Évaluation',
-                style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                style: GoogleFonts.inter(fontSize: isMobile ? 14 : 16, fontWeight: FontWeight.bold, color: Colors.white)),
             style: ElevatedButton.styleFrom(
               backgroundColor: kPrimary,
-              padding: const EdgeInsets.symmetric(vertical: 20),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              padding: EdgeInsets.symmetric(vertical: isMobile ? 14 : 20),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               elevation: 0,
             ),
           ),
@@ -259,8 +268,9 @@ class _LessonTileState extends State<_LessonTile> {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = context.isMobile;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 10),
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         onEnter: (_) => setState(() => _hovered = true),
@@ -269,50 +279,50 @@ class _LessonTileState extends State<_LessonTile> {
           onTap: widget.onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: _hovered ? widget.color.withOpacity(0.04) : Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: _hovered ? widget.color.withOpacity(0.3) : Colors.grey.withOpacity(0.15)),
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 8)],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 36, height: 36,
-                decoration: BoxDecoration(color: widget.color.withOpacity(0.1), shape: BoxShape.circle),
-                child: Center(child: Text('${widget.index + 1}',
-                    style: GoogleFonts.outfit(color: widget.color, fontWeight: FontWeight.bold))),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            padding: EdgeInsets.all(isMobile ? 14 : 18),
+            decoration: BoxDecoration(
+              color: _hovered ? widget.color.withOpacity(0.04) : Colors.white,
+              borderRadius: BorderRadius.circular(isMobile ? 12 : 16),
+              border: Border.all(color: _hovered ? widget.color.withOpacity(0.3) : Colors.grey.withOpacity(0.15)),
+              boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 8)],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: isMobile ? 32 : 36, height: isMobile ? 32 : 36,
+                  decoration: BoxDecoration(color: widget.color.withOpacity(0.1), shape: BoxShape.circle),
+                  child: Center(child: Text('${widget.index + 1}',
+                      style: GoogleFonts.outfit(color: widget.color, fontWeight: FontWeight.bold, fontSize: isMobile ? 13 : 14))),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(widget.lesson.title,
+                          style: GoogleFonts.outfit(fontSize: isMobile ? 14 : 15, fontWeight: FontWeight.w600, color: kDark)),
+                      const SizedBox(height: 3),
+                      Text(widget.lesson.description,
+                          style: GoogleFonts.inter(fontSize: isMobile ? 12 : 13, color: kMuted)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Row(
                   children: [
-                    Text(widget.lesson.title,
-                        style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.w600, color: kDark)),
-                    const SizedBox(height: 3),
-                    Text(widget.lesson.description,
-                        style: GoogleFonts.inter(fontSize: 13, color: kMuted)),
+                    Icon(Icons.access_time_rounded, size: isMobile ? 12 : 14, color: kMuted),
+                    const SizedBox(width: 4),
+                    Text('${widget.lesson.durationMin} min',
+                        style: GoogleFonts.inter(fontSize: isMobile ? 11 : 12, color: kMuted, fontWeight: FontWeight.w500)),
+                    const SizedBox(width: 8),
+                    Icon(Icons.play_circle_filled_rounded, color: widget.color, size: isMobile ? 24 : 30),
                   ],
                 ),
-              ),
-              const SizedBox(width: 12),
-              Row(
-                children: [
-                  Icon(Icons.access_time_rounded, size: 14, color: kMuted),
-                  const SizedBox(width: 4),
-                  Text('${widget.lesson.durationMin} min',
-                      style: GoogleFonts.inter(fontSize: 12, color: kMuted, fontWeight: FontWeight.w500)),
-                  const SizedBox(width: 12),
-                  Icon(Icons.play_circle_filled_rounded, color: widget.color, size: 30),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

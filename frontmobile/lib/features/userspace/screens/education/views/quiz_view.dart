@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../../core/utils/responsive.dart';
 import '../edu_nav.dart';
 import '../edu_data.dart';
 import '../education_content.dart';
@@ -35,12 +36,18 @@ class _QuizViewState extends State<QuizView> {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = context.isMobile;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(40, 36, 40, 40),
+      padding: EdgeInsets.fromLTRB(
+        isMobile ? 16 : 40, 
+        isMobile ? 12 : 36, 
+        isMobile ? 16 : 40, 
+        isMobile ? 16 : 40,
+      ),
       child: Column(
         children: [
           _Breadcrumb(moduleTitle: widget.module.title),
-          const SizedBox(height: 32),
+          const SizedBox(height: 20),
           LayoutBuilder(
             builder: (context, constraints) {
               if (constraints.maxWidth > 900) {
@@ -56,7 +63,7 @@ class _QuizViewState extends State<QuizView> {
               return Column(
                 children: [
                   _buildLeftInfo(),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
                   _showResult ? _buildResult() : _buildQuestion(),
                 ],
               );
@@ -69,17 +76,18 @@ class _QuizViewState extends State<QuizView> {
 
   Widget _buildLeftInfo() {
     final color = Color(widget.module.colorHex);
+    final isMobile = context.isMobile;
     return Container(
-      padding: const EdgeInsets.all(28),
+      padding: EdgeInsets.all(isMobile ? 20 : 28),
       decoration: BoxDecoration(
         gradient: LinearGradient(colors: [color, color.withOpacity(0.7)]),
-        borderRadius: BorderRadius.circular(24),
-        image: const DecorationImage(
-          image: AssetImage('assets/images/edu_bg.png'),
+        borderRadius: BorderRadius.circular(context.cardRadius),
+        image: DecorationImage(
+          image: AssetImage(widget.module.imagePath),
           fit: BoxFit.cover,
           colorFilter: ColorFilter.mode(
-            Colors.black26,
-            BlendMode.dstIn,
+            Colors.black.withOpacity(0.5),
+            BlendMode.darken,
           ),
         ),
       ),
@@ -87,18 +95,18 @@ class _QuizViewState extends State<QuizView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(20)),
-            child: Text('Évaluation', style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12)),
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 10 : 12, vertical: isMobile ? 5 : 6),
+            decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(16)),
+            child: Text('Évaluation', style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.w600, fontSize: isMobile ? 11 : 12)),
           ),
-          const SizedBox(height: 16),
-          Text(widget.module.title, style: GoogleFonts.outfit(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 32),
+          const SizedBox(height: 12),
+          Text(widget.module.title, style: GoogleFonts.outfit(color: Colors.white, fontSize: isMobile ? 20 : 26, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 24),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Progression', style: GoogleFonts.inter(color: Colors.white.withOpacity(0.8), fontSize: 14)),
-              Text('${_current + 1} / ${widget.module.quizQuestions.length}', style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+              Text('Progression', style: GoogleFonts.inter(color: Colors.white.withOpacity(0.8), fontSize: isMobile ? 12 : 14)),
+              Text('${_current + 1} / ${widget.module.quizQuestions.length}', style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold, fontSize: isMobile ? 12 : 14)),
             ],
           ),
           const SizedBox(height: 8),
@@ -111,15 +119,15 @@ class _QuizViewState extends State<QuizView> {
               minHeight: 6,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(color: Colors.white.withOpacity(0.15), borderRadius: BorderRadius.circular(16)),
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 16, vertical: isMobile ? 10 : 12),
+            decoration: BoxDecoration(color: Colors.white.withOpacity(0.15), borderRadius: BorderRadius.circular(14)),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Score actuel', style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.w600)),
-                Text('$_score / ${widget.module.quizQuestions.length}', style: GoogleFonts.outfit(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                Text('Score actuel', style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.w600, fontSize: isMobile ? 12 : 14)),
+                Text('$_score / ${widget.module.quizQuestions.length}', style: GoogleFonts.outfit(color: Colors.white, fontSize: isMobile ? 18 : 20, fontWeight: FontWeight.bold)),
               ],
             ),
           ),
@@ -131,20 +139,21 @@ class _QuizViewState extends State<QuizView> {
   Widget _buildQuestion() {
     final q = widget.module.quizQuestions[_current];
     final color = Color(widget.module.colorHex);
+    final isMobile = context.isMobile;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(32),
+      padding: EdgeInsets.all(isMobile ? 20 : 32),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(context.cardRadius),
         boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 16)],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(q.question,
-              style: GoogleFonts.outfit(fontSize: 22, fontWeight: FontWeight.bold, color: kDark, height: 1.4)),
-          const SizedBox(height: 32),
+              style: GoogleFonts.outfit(fontSize: isMobile ? 18 : 22, fontWeight: FontWeight.bold, color: kDark, height: 1.4)),
+          const SizedBox(height: 24),
           ...List.generate(q.options.length, (i) => _OptionTile(
             label: String.fromCharCode(65 + i),
             text: q.options[i],
@@ -163,12 +172,13 @@ class _QuizViewState extends State<QuizView> {
     final total = widget.module.quizQuestions.length;
     final passed = _score >= (total / 2).ceil();
     final color = Color(widget.module.colorHex);
+    final isMobile = context.isMobile;
 
     return Container(
-      padding: const EdgeInsets.all(48),
+      padding: EdgeInsets.all(isMobile ? 24 : 48),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(context.cardRadius),
         boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 20)],
       ),
       child: Column(
@@ -180,21 +190,21 @@ class _QuizViewState extends State<QuizView> {
               shape: BoxShape.circle,
             ),
             child: Icon(passed ? Icons.emoji_events_rounded : Icons.sentiment_dissatisfied_rounded,
-                size: 72, color: passed ? Colors.green : Colors.red),
+                size: isMobile ? 56 : 72, color: passed ? Colors.green : Colors.red),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           Text(passed ? 'Félicitations !' : 'Presque...',
-              style: GoogleFonts.outfit(fontSize: 32, fontWeight: FontWeight.bold, color: kDark)),
+              style: GoogleFonts.outfit(fontSize: isMobile ? 24 : 32, fontWeight: FontWeight.bold, color: kDark)),
           const SizedBox(height: 10),
           Text('$_score / $total bonnes réponses',
-              style: GoogleFonts.inter(fontSize: 18, color: kMuted)),
+              style: GoogleFonts.inter(fontSize: isMobile ? 16 : 18, color: kMuted)),
           const SizedBox(height: 8),
           Text(
             passed ? 'Vous avez validé ce module. Le suivant est maintenant débloqué !' : 'Il vous faut au moins ${(total / 2).ceil()} bonnes réponses. Réessayez !',
-            style: GoogleFonts.inter(fontSize: 15, color: passed ? Colors.green[700] : Colors.red[700], height: 1.5),
+            style: GoogleFonts.inter(fontSize: isMobile ? 13 : 15, color: passed ? Colors.green[700] : Colors.red[700], height: 1.5),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 40),
+          const SizedBox(height: 32),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -202,17 +212,16 @@ class _QuizViewState extends State<QuizView> {
                 OutlinedButton(
                   onPressed: () => setState(() { _current = 0; _score = 0; _selected = null; _showResult = false; }),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: kPrimary),
-                    padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    side: BorderSide(color: kPrimary),
+                    padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 28, vertical: isMobile ? 12 : 16),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text('Réessayer', style: GoogleFonts.inter(color: kPrimary, fontWeight: FontWeight.w600)),
+                  child: Text('Réessayer', style: GoogleFonts.inter(color: kPrimary, fontWeight: FontWeight.w600, fontSize: isMobile ? 13 : 14)),
                 ),
-              if (!passed) const SizedBox(width: 16),
+              if (!passed) const SizedBox(width: 12),
               ElevatedButton(
                 onPressed: () {
                   if (passed) {
-                    // Débloque le module suivant
                     final idx = EduData.modules.indexWhere((m) => m.id == widget.module.id);
                     if (idx + 1 > unlockedLevel.value - 1) {
                       unlockedLevel.value = idx + 2;
@@ -223,12 +232,12 @@ class _QuizViewState extends State<QuizView> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: passed ? kPrimary : Colors.grey[200],
                   foregroundColor: passed ? Colors.white : kDark,
-                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 32, vertical: isMobile ? 12 : 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   elevation: 0,
                 ),
                 child: Text(passed ? 'Continuer →' : 'Retour au module',
-                    style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 15)),
+                    style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: isMobile ? 13 : 15)),
               ),
             ],
           ),
@@ -258,6 +267,7 @@ class _OptionTileState extends State<_OptionTile> {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = context.isMobile;
     Color borderColor = Colors.grey.withOpacity(0.2);
     Color bgColor = Colors.white;
     Color labelColor = kMuted;
@@ -277,10 +287,10 @@ class _OptionTileState extends State<_OptionTile> {
           onTap: widget.revealed ? null : widget.onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 20, vertical: isMobile ? 14 : 16),
             decoration: BoxDecoration(
               color: bgColor,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(isMobile ? 12 : 14),
               border: Border.all(color: borderColor, width: 1.5),
               boxShadow: _hovered && !widget.revealed && !widget.isSelected
                   ? [BoxShadow(color: widget.color.withOpacity(0.1), blurRadius: 8, offset: const Offset(0, 2))]
@@ -289,14 +299,14 @@ class _OptionTileState extends State<_OptionTile> {
             child: Row(
               children: [
                 Container(
-                  width: 32, height: 32,
+                  width: isMobile ? 28 : 32, height: isMobile ? 28 : 32,
                   decoration: BoxDecoration(color: labelColor.withOpacity(0.1), shape: BoxShape.circle),
-                  child: Center(child: Text(widget.label, style: GoogleFonts.inter(fontWeight: FontWeight.bold, color: labelColor, fontSize: 13))),
+                  child: Center(child: Text(widget.label, style: GoogleFonts.inter(fontWeight: FontWeight.bold, color: labelColor, fontSize: isMobile ? 12 : 13))),
                 ),
-                const SizedBox(width: 16),
-                Expanded(child: Text(widget.text, style: GoogleFonts.inter(fontSize: 15, color: kDark))),
-                if (widget.revealed && widget.isCorrect) const Icon(Icons.check_circle_rounded, color: Colors.green)
-                else if (widget.isSelected && !widget.isCorrect) const Icon(Icons.cancel_rounded, color: Colors.red),
+                const SizedBox(width: 12),
+                Expanded(child: Text(widget.text, style: GoogleFonts.inter(fontSize: isMobile ? 14 : 15, color: kDark))),
+                if (widget.revealed && widget.isCorrect) const Icon(Icons.check_circle_rounded, color: Colors.green, size: 18)
+                else if (widget.isSelected && !widget.isCorrect) const Icon(Icons.cancel_rounded, color: Colors.red, size: 18),
               ],
             ),
           ),

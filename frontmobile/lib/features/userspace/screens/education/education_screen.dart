@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'module_detail_screen.dart';
 import '../user_main_screen.dart';
 import '../../../../core/theme/app_colors.dart';
+import 'edu_data.dart';
 
 const _primary = AppColors.sidebarTop;
 const _textDark = AppColors.textDark;
@@ -134,7 +135,7 @@ class EducationScreen extends StatelessWidget {
         crossAxisCount: 3, 
         crossAxisSpacing: 24,
         mainAxisSpacing: 24,
-        childAspectRatio: 1.1,
+        childAspectRatio: 0.8, // Adjusted for image
       ),
       itemCount: modules.length,
       itemBuilder: (context, index) {
@@ -202,7 +203,6 @@ class _ModuleCard extends StatelessWidget {
           }
         },
         child: Container(
-      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
@@ -218,137 +218,167 @@ class _ModuleCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: Icon + Category + Lock
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
+          // Image
+          if (EduData.getById(moduleId)?.imagePath != null)
+            ClipRRect(
+              borderRadius: const BorderRadius.only(topLeft: Radius.circular(24), topRight: Radius.circular(24)),
+              child: Image.asset(
+                EduData.getById(moduleId)!.imagePath,
+                width: double.infinity,
+                height: 140,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    height: 140,
+                    width: double.infinity,
+                    color: Colors.grey[200],
+                    child: const Icon(Icons.broken_image, color: Colors.grey),
+                  );
+                },
+              ),
+            ),
+          
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: isLocked ? Colors.grey[200] : color.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(icon, color: isLocked ? Colors.grey[400] : color, size: 20),
+                  // Header: Icon + Category + Lock
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: isLocked ? Colors.grey[200] : color.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(icon, color: isLocked ? Colors.grey[400] : color, size: 20),
+                          ),
+                          const SizedBox(width: 12),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: isLocked ? Colors.grey[100] : Colors.grey[100],
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              category,
+                              style: GoogleFonts.inter(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: isLocked ? Colors.grey[500] : _textDark,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (isLocked)
+                        Icon(Icons.lock_rounded, color: Colors.grey[400], size: 20),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: isLocked ? Colors.grey[100] : Colors.grey[100],
-                      borderRadius: BorderRadius.circular(20),
+                  const SizedBox(height: 16),
+                  
+                  // Title & Description
+                  Text(
+                    title,
+                    style: GoogleFonts.outfit(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: isLocked ? Colors.grey[400] : _textDark,
+                      height: 1.2,
                     ),
-                    child: Text(
-                      category,
-                      style: GoogleFonts.inter(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: isLocked ? Colors.grey[500] : _textDark,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    description,
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      color: isLocked ? Colors.grey[400] : _textLight,
+                      height: 1.4,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const Spacer(),
+                  
+                  // Footer: Progress or Button
+                  if (isLocked)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[100],
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Débloquer au Niveau 2',
+                          style: GoogleFonts.inter(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.grey[500],
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (progress > 0)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Progression',
+                              style: GoogleFonts.inter(fontSize: 12, color: _textLight),
+                            ),
+                            Text(
+                              '${(progress * 100).toInt()}%',
+                              style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: _textDark),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: LinearProgressIndicator(
+                            value: progress,
+                            backgroundColor: Colors.grey[200],
+                            color: _primary,
+                            minHeight: 6,
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(
+                        color: _primary.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Commencer',
+                          style: GoogleFonts.inter(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: _primary,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
-              if (isLocked)
-                Icon(Icons.lock_rounded, color: Colors.grey[400], size: 20),
-            ],
-          ),
-          const SizedBox(height: 20),
-          
-          // Title & Description
-          Text(
-            title,
-            style: GoogleFonts.outfit(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: isLocked ? Colors.grey[400] : _textDark,
-              height: 1.2,
             ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 10),
-          Text(
-            description,
-            style: GoogleFonts.inter(
-              fontSize: 13,
-              color: isLocked ? Colors.grey[400] : _textLight,
-              height: 1.4,
-            ),
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 16),
-          
-          // Footer: Progress or Button
-          if (isLocked)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Center(
-                child: Text(
-                  'Débloquer au Niveau 2',
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.grey[500],
-                  ),
-                ),
-              ),
-            )
-          else if (progress > 0)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Progression',
-                      style: GoogleFonts.inter(fontSize: 12, color: _textLight),
-                    ),
-                    Text(
-                      '${(progress * 100).toInt()}%',
-                      style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: _textDark),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    backgroundColor: Colors.grey[200],
-                    color: _primary,
-                    minHeight: 6,
-                  ),
-                ),
-              ],
-            )
-          else
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(
-                color: _primary.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Center(
-                child: Text(
-                  'Commencer',
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: _primary,
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     )));

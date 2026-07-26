@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/responsive.dart';
 
 const _primary = AppColors.sidebarTop;
 const _primaryLight = AppColors.sidebarBottom;
@@ -155,114 +156,100 @@ class _UserAnalyseAiScreenState extends State<UserAnalyseAiScreen>
 
   // ── WELCOME VIEW ────────────────────────────────────────────────────────────
   Widget _buildWelcomeView() {
-    return SingleChildScrollView(
-      key: const ValueKey('welcome'),
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
-      child: Column(
-        children: [
-          // Avatar animé
-          ScaleTransition(
-            scale: _avatarScaleAnim,
-            child: Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const RadialGradient(
-                  colors: [Color(0xFFE1BEE7), Color(0xFF06B6D4)],
-                  radius: 0.8,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: _primary.withOpacity(0.35),
-                    blurRadius: 32,
-                    spreadRadius: 8,
-                  )
-                ],
-              ),
-              child: const Center(
-                child: Icon(Icons.smart_toy_rounded, color: _cardColor, size: 36),
-              ),
-            ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isMobile = context.isMobile;
+        final suggestions = [
+          _SuggestionCard(
+            icon: Icons.fact_check_outlined,
+            title: "Vérifier une info",
+            description: "Analysez un fait ou une actualité pour détecter les fakes news.",
+            onTap: () => _promptController.text = "Vérifier cette information : ",
           ),
-          const SizedBox(height: 24),
-
-          Text(
-            "Salut, Utilisateur Validé",
-            style: GoogleFonts.outfit(
-              fontSize: 22,
-              color: _primary,
-              fontWeight: FontWeight.w600,
-            ),
+          _SuggestionCard(
+            icon: Icons.security_outlined,
+            title: "Analyser un message",
+            description: "Détectez si un message contient une tentative de phishing.",
+            onTap: () => _promptController.text = "Analyser ce message suspect : ",
           ),
-          const SizedBox(height: 8),
-          Text(
-            "Comment puis-je vous aider aujourd'hui ?",
-            style: GoogleFonts.outfit(
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-              color: _textDark,
-            ),
-            textAlign: TextAlign.center,
+          _SuggestionCard(
+            icon: Icons.link_rounded,
+            title: "Évaluer une source",
+            description: "Vérifiez la fiabilité d'un lien web ou d'un nom de domaine.",
+            onTap: () => _promptController.text = "Évaluer la fiabilité de ce lien : ",
           ),
+        ];
 
-          const SizedBox(height: 40),
-
-          // Input box
-          _buildInputBox(),
-
-          const SizedBox(height: 40),
-
-          // Cartes de suggestions
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        return SingleChildScrollView(
+          key: const ValueKey('welcome'),
+          padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 32, vertical: isMobile ? 24 : 40),
+          child: Column(
             children: [
-              Expanded(
-                child: _SuggestionCard(
-                  icon: Icons.fact_check_outlined,
-                  title: "Vérifier une info",
-                  description: "Analysez un fait ou une actualité pour détecter les fakes news.",
-                  onTap: () {
-                    _promptController.text = "Vérifier cette information : ";
-                  },
+              ScaleTransition(
+                scale: _avatarScaleAnim,
+                child: Container(
+                  width: isMobile ? 60 : 72,
+                  height: isMobile ? 60 : 72,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const RadialGradient(
+                      colors: [Color(0xFFE1BEE7), Color(0xFF06B6D4)],
+                      radius: 0.8,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _primary.withOpacity(0.35),
+                        blurRadius: 32,
+                        spreadRadius: 8,
+                      )
+                    ],
+                  ),
+                  child: Icon(Icons.smart_toy_rounded, color: _cardColor, size: isMobile ? 30 : 36),
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _SuggestionCard(
-                  icon: Icons.security_outlined,
-                  title: "Analyser un message",
-                  description: "Détectez si un message contient une tentative de phishing.",
-                  onTap: () {
-                    _promptController.text = "Analyser ce message suspect : ";
-                  },
+              SizedBox(height: isMobile ? 16 : 24),
+              Text(
+                "Salut, Utilisateur Validé",
+                style: GoogleFonts.outfit(
+                  fontSize: isMobile ? 18 : 22,
+                  color: _primary,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _SuggestionCard(
-                  icon: Icons.link_rounded,
-                  title: "Évaluer une source",
-                  description: "Vérifiez la fiabilité d'un lien web ou d'un nom de domaine.",
-                  onTap: () {
-                    _promptController.text = "Évaluer la fiabilité de ce lien : ";
-                  },
+              const SizedBox(height: 8),
+              _buildInputBox(),
+              SizedBox(height: isMobile ? 24 : 40),
+              if (isMobile)
+                Column(
+                  children: suggestions
+                      .expand((card) => [card, const SizedBox(height: 12)])
+                      .toList()
+                    ..removeLast(),
+                )
+              else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: suggestions[0]),
+                    const SizedBox(width: 16),
+                    Expanded(child: suggestions[1]),
+                    const SizedBox(width: 16),
+                    Expanded(child: suggestions[2]),
+                  ],
+                ),
+              SizedBox(height: isMobile ? 24 : 40),
+              Text(
+                "L'IA de SocialWise peut faire des erreurs. Vérifiez toujours les informations importantes.",
+                textAlign: TextAlign.center,
+                style: GoogleFonts.inter(
+                  color: _textLight.withOpacity(0.55),
+                  fontSize: isMobile ? 11 : 12,
                 ),
               ),
             ],
           ),
-
-          const SizedBox(height: 40),
-
-          Text(
-            "L'IA de SocialWise peut faire des erreurs. Vérifiez toujours les informations importantes.",
-            style: GoogleFonts.inter(
-              color: _textLight.withOpacity(0.55),
-              fontSize: 12,
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 

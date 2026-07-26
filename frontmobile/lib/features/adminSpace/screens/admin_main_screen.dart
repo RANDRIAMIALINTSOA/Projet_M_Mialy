@@ -81,7 +81,7 @@ class _AdminMainScreenState extends State<AdminMainScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: isDesktop ? null : _buildBottomNav(),
+      bottomNavigationBar: isDesktop ? null : SafeArea(child: _buildBottomNav()),
     );
   }
 
@@ -189,38 +189,42 @@ class _AdminMainScreenState extends State<AdminMainScreen> {
   }
 
   Widget _buildTopBar() {
+    final isDesktop = MediaQuery.of(context).size.width >= 900;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+      padding: EdgeInsets.symmetric(horizontal: isDesktop ? 32 : 16, vertical: 20),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(
-            child: Container(
-              height: 45,
-              constraints: const BoxConstraints(maxWidth: 400),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(25),
-                border: Border.all(color: Colors.grey.withOpacity(0.2)),
-              ),
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: 'Recherche ...',
-                  hintStyle: GoogleFonts.inter(color: _textLight, fontSize: 14),
-                  prefixIcon: Icon(Icons.search_rounded, color: _textLight, size: 20),
-                  border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          if (isDesktop)
+            Expanded(
+              child: Container(
+                height: 45,
+                constraints: const BoxConstraints(maxWidth: 400),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(25),
+                  border: Border.all(color: Colors.grey.withOpacity(0.2)),
+                ),
+                child: TextField(
+                  decoration: InputDecoration(
+                    hintText: 'Recherche ...',
+                    hintStyle: GoogleFonts.inter(color: _textLight, fontSize: 14),
+                    prefixIcon: Icon(Icons.search_rounded, color: _textLight, size: 20),
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  ),
                 ),
               ),
-            ),
-          ),
-          const SizedBox(width: 20),
+            )
+          else
+            _buildIconButton(Icons.search_rounded),
+          if (isDesktop) const SizedBox(width: 20) else const Spacer(),
           Row(
             children: [
               _buildIconButton(Icons.notifications_none_rounded),
               const SizedBox(width: 12),
-              _buildIconButton(Icons.settings_outlined),
-              const SizedBox(width: 16),
+              if (isDesktop) _buildIconButton(Icons.settings_outlined),
+              if (isDesktop) const SizedBox(width: 16),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
                 decoration: BoxDecoration(color: _primary, borderRadius: BorderRadius.circular(25)),
@@ -231,9 +235,11 @@ class _AdminMainScreenState extends State<AdminMainScreen> {
                       backgroundColor: Colors.white,
                       child: Icon(Icons.admin_panel_settings_rounded, size: 16, color: _primary),
                     ),
-                    const SizedBox(width: 10),
-                    Text('Admin', style: GoogleFonts.inter(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-                    const SizedBox(width: 10),
+                    if (isDesktop) ...[
+                      const SizedBox(width: 10),
+                      Text('Admin', style: GoogleFonts.inter(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+                      const SizedBox(width: 10),
+                    ]
                   ],
                 ),
               ),
@@ -263,7 +269,17 @@ class _AdminMainScreenState extends State<AdminMainScreen> {
       type: BottomNavigationBarType.fixed,
       selectedItemColor: _primary,
       unselectedItemColor: _textLight,
-      items: _navItems.map((item) => BottomNavigationBarItem(icon: Icon(item.icon), label: item.label)).toList(),
+      selectedFontSize: 11,
+      unselectedFontSize: 11,
+      iconSize: 22,
+      elevation: 8,
+      items: _navItems.map((item) => BottomNavigationBarItem(
+        icon: Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Icon(item.icon),
+        ),
+        label: item.label,
+      )).toList(),
     );
   }
 }

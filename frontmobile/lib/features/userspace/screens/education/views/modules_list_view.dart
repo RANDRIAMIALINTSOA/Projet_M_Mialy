@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../../core/utils/responsive.dart';
 import '../edu_nav.dart';
 import '../edu_data.dart';
 import '../education_content.dart';
@@ -14,12 +15,17 @@ class ModulesListView extends StatelessWidget {
       valueListenable: unlockedLevel,
       builder: (context, level, _) {
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(40, 36, 40, 40),
+          padding: EdgeInsets.fromLTRB(
+            context.isMobile ? 16 : 40, 
+            context.isMobile ? 20 : 36, 
+            context.isMobile ? 16 : 40, 
+            context.isMobile ? 16 : 40,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildHeader(),
-              const SizedBox(height: 40),
+              _buildHeader(context),
+              const SizedBox(height: 24),
               _buildGrid(level),
             ],
           ),
@@ -28,15 +34,15 @@ class ModulesListView extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Modules d\'Éducation',
-            style: GoogleFonts.outfit(fontSize: 34, fontWeight: FontWeight.bold, color: kDark)),
-        const SizedBox(height: 10),
+            style: GoogleFonts.outfit(fontSize: context.isMobile ? 22 : 34, fontWeight: FontWeight.bold, color: kDark)),
+        const SizedBox(height: 8),
         Text('Complétez chaque module dans l\'ordre pour débloquer le suivant et valider votre parcours SocialWise.',
-            style: GoogleFonts.inter(fontSize: 16, color: kMuted, height: 1.6)),
+            style: GoogleFonts.inter(fontSize: context.isMobile ? 13 : 16, color: kMuted, height: 1.6)),
       ],
     );
   }
@@ -78,11 +84,12 @@ class _ModuleCard extends StatefulWidget {
   State<_ModuleCard> createState() => _ModuleCardState();
 }
 
-class _ModuleCardState extends State<_ModuleCard> {
+class _ModuleCardState extends State<_ModuleCard> with SingleTickerProviderStateMixin {
   bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = context.isMobile;
     final color = Color(widget.module.colorHex);
     return MouseRegion(
       cursor: widget.isLocked ? SystemMouseCursors.basic : SystemMouseCursors.click,
@@ -95,7 +102,7 @@ class _ModuleCardState extends State<_ModuleCard> {
           transform: Matrix4.identity()..translate(0.0, _hovered && !widget.isLocked ? -4.0 : 0.0),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(isMobile ? 16 : 24),
             border: Border.all(color: widget.isLocked ? Colors.grey.withOpacity(0.15) : color.withOpacity(0.2), width: 1.5),
             boxShadow: [
               BoxShadow(
@@ -105,16 +112,16 @@ class _ModuleCardState extends State<_ModuleCard> {
               ),
             ],
             image: DecorationImage(
-              image: const AssetImage('assets/images/edu_bg.png'),
+              image: AssetImage(widget.module.imagePath),
               fit: BoxFit.cover,
               colorFilter: ColorFilter.mode(
-                Colors.white.withOpacity(widget.isLocked ? 0.95 : 0.85),
+                Colors.white.withOpacity(widget.isLocked ? 0.95 : 0.6),
                 BlendMode.lighten,
               ),
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(28),
+            padding: EdgeInsets.all(isMobile ? 16 : 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -122,41 +129,41 @@ class _ModuleCardState extends State<_ModuleCard> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(14),
+                      padding: EdgeInsets.all(isMobile ? 10 : 14),
                       decoration: BoxDecoration(
                         color: widget.isLocked ? Colors.grey[100] : color.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(isMobile ? 12 : 16),
                       ),
                       child: Icon(_iconFor(widget.module.iconName),
-                          color: widget.isLocked ? Colors.grey[400] : color, size: 26),
+                          color: widget.isLocked ? Colors.grey[400] : color, size: isMobile ? 20 : 26),
                     ),
                     if (widget.isLocked)
-                      Icon(Icons.lock_rounded, color: Colors.grey[300], size: 22)
+                      Icon(Icons.lock_rounded, color: Colors.grey[300], size: isMobile ? 18 : 22)
                     else if (widget.isDone)
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(color: Colors.green.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
-                        child: const Icon(Icons.check_rounded, color: Colors.green, size: 16),
+                        child: const Icon(Icons.check_rounded, color: Colors.green, size: 14),
                       ),
                   ],
                 ),
                 const Spacer(),
                 Text(widget.module.category,
-                    style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600,
+                    style: GoogleFonts.inter(fontSize: isMobile ? 11 : 12, fontWeight: FontWeight.w600,
                         color: widget.isLocked ? Colors.grey[400] : color)),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 Text(widget.module.title,
-                    style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold,
+                    style: GoogleFonts.outfit(fontSize: isMobile ? 15 : 18, fontWeight: FontWeight.bold,
                         color: widget.isLocked ? Colors.grey[400] : kDark)),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Text(widget.module.description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.inter(fontSize: 13, color: kMuted, height: 1.5)),
-                const SizedBox(height: 16),
+                    style: GoogleFonts.inter(fontSize: isMobile ? 12 : 13, color: kMuted, height: 1.5)),
+                const SizedBox(height: 12),
                 if (widget.isLocked)
                   Text('Terminez le module précédent pour débloquer',
-                      style: GoogleFonts.inter(fontSize: 12, color: Colors.grey[400], fontStyle: FontStyle.italic))
+                      style: GoogleFonts.inter(fontSize: 11, color: Colors.grey[400], fontStyle: FontStyle.italic))
                 else
                   Row(
                     children: [
@@ -165,13 +172,13 @@ class _ModuleCardState extends State<_ModuleCard> {
                           value: widget.isDone ? 1.0 : 0.0,
                           backgroundColor: Colors.grey[100],
                           color: color,
-                          minHeight: 5,
+                          minHeight: 4,
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
                       Text(widget.isDone ? '100%' : '0%',
-                          style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: kMuted)),
+                          style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600, color: kMuted)),
                     ],
                   ),
               ],

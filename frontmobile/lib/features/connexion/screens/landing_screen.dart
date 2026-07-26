@@ -27,7 +27,7 @@ class _LandingScreenState extends State<LandingScreen> {
     final isMobile = width < 600;
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground, // Fond lavande léger
+      backgroundColor: AppColors.scaffoldBackground,
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -46,92 +46,94 @@ class _LandingScreenState extends State<LandingScreen> {
   }
 
   Widget _buildNavBar(BuildContext context, bool isDesktop, bool isMobile) {
-    return Container(
-      color: Colors.white,
-      padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 80, vertical: 20),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: primary.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(Icons.security_rounded, color: primary, size: 20),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                'SocialWise',
-                style: GoogleFonts.outfit(
-                  fontSize: isMobile ? 20 : 24,
-                  fontWeight: FontWeight.bold,
-                  color: textDark,
-                ),
-              ),
-            ],
-          ),
-          if (isDesktop)
+    return SafeArea(
+      child: Container(
+        color: Colors.white,
+        padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 80, vertical: 16),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
             Row(
               children: [
-                _navLink('Fonctionnalités'),
-                const SizedBox(width: 40),
-                _navLink('Fonctionnement'),
-                const SizedBox(width: 40),
-                _navLink('À propos'),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: primary.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(Icons.security_rounded, color: primary, size: 20),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  'SocialWise',
+                  style: GoogleFonts.outfit(
+                    fontSize: isMobile ? 18 : 24,
+                    fontWeight: FontWeight.bold,
+                    color: textDark,
+                  ),
+                ),
               ],
             ),
-          Row(
-            children: [
-              if (!isMobile)
-                OutlinedButton(
+            if (isDesktop)
+              Row(
+                children: [
+                  _navLink('Fonctionnalités'),
+                  const SizedBox(width: 40),
+                  _navLink('Fonctionnement'),
+                  const SizedBox(width: 40),
+                  _navLink('À propos'),
+                ],
+              ),
+            Row(
+              children: [
+                if (!isMobile)
+                  OutlinedButton(
+                    onPressed: () {
+                      context.go('/login');
+                    },
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Color(0xFFE5E7EB)),
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Text(
+                      'Se connecter',
+                      style: GoogleFonts.inter(
+                        color: textDark,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                if (!isMobile) const SizedBox(width: 16),
+                ElevatedButton(
                   onPressed: () {
-                    context.go('/login');
+                    context.go('/register');
                   },
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFFE5E7EB)),
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primary,
+                    elevation: 0,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isMobile ? 16 : 24, 
+                      vertical: isMobile ? 12 : 16
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                   child: Text(
-                    'Se connecter',
+                    isMobile ? 'Connexion' : 'S\'inscrire',
                     style: GoogleFonts.inter(
-                      color: textDark,
+                      color: Colors.white,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-              if (!isMobile) const SizedBox(width: 16),
-              ElevatedButton(
-                onPressed: () {
-                  context.go('/register');
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: primary,
-                  elevation: 0,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isMobile ? 16 : 24, 
-                    vertical: isMobile ? 12 : 16
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(
-                  isMobile ? 'Connexion' : 'S\'inscrire',
-                  style: GoogleFonts.inter(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -151,8 +153,8 @@ class _LandingScreenState extends State<LandingScreen> {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 20 : (isDesktop ? 80 : 40), 
-        vertical: isMobile ? 40 : 60
+        horizontal: isMobile ? 16 : (isDesktop ? 80 : 40), 
+        vertical: isMobile ? 32 : 60
       ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -176,7 +178,7 @@ class _LandingScreenState extends State<LandingScreen> {
           : Column(
               children: [
                 _buildHeroText(context, isDesktop, isMobile),
-                const SizedBox(height: 40),
+                const SizedBox(height: 32),
                 _buildHeroImage(isMobile),
               ],
             ),
@@ -188,7 +190,7 @@ class _LandingScreenState extends State<LandingScreen> {
       crossAxisAlignment: isDesktop ? CrossAxisAlignment.start : CrossAxisAlignment.center,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: primaryBlue.withOpacity(0.1),
             borderRadius: BorderRadius.circular(20),
@@ -196,18 +198,18 @@ class _LandingScreenState extends State<LandingScreen> {
           child: Text(
             'Nouveau : IA CamemBERT Intégrée',
             style: GoogleFonts.inter(
-              color: Color(0xFF0284C7),
+              color: const Color(0xFF0284C7),
               fontWeight: FontWeight.w600,
-              fontSize: 14,
+              fontSize: isMobile ? 12 : 14,
             ),
           ),
         ),
-        const SizedBox(height: 25),
+        const SizedBox(height: 20),
         RichText(
           textAlign: isDesktop ? TextAlign.left : TextAlign.center,
           text: TextSpan(
             style: GoogleFonts.outfit(
-              fontSize: isMobile ? 40 : 53,
+              fontSize: isMobile ? 28 : 48,
               fontWeight: FontWeight.w800,
               color: textDark,
               height: 1.1,
@@ -221,17 +223,17 @@ class _LandingScreenState extends State<LandingScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         Text(
           'Apprenez les bonnes pratiques numériques, protégez-vous avec notre assistant IA et conservez vos preuves en toute sécurité.',
           textAlign: isDesktop ? TextAlign.left : TextAlign.center,
           style: GoogleFonts.inter(
-            fontSize: isMobile ? 16 : 17,
+            fontSize: isMobile ? 14 : 17,
             color: textLight,
             height: 1.5,
           ),
         ),
-        const SizedBox(height: 30),
+        const SizedBox(height: 24),
         Flex(
           direction: isMobile ? Axis.vertical : Axis.horizontal,
           mainAxisAlignment: isDesktop ? MainAxisAlignment.start : MainAxisAlignment.center,
@@ -244,24 +246,24 @@ class _LandingScreenState extends State<LandingScreen> {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primary,
-                  elevation: 10,
+                  elevation: isMobile ? 2 : 10,
                   shadowColor: primary.withOpacity(0.3),
-                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+                  padding: EdgeInsets.symmetric(horizontal: 24, vertical: isMobile ? 14 : 20),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
+                    borderRadius: BorderRadius.circular(24),
                   ),
                 ),
                 child: Text(
                   'Créer un compte',
                   style: GoogleFonts.inter(
-                    fontSize: 16,
+                    fontSize: 15,
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ),
-            SizedBox(height: isMobile ? 16 : 0, width: isMobile ? 0 : 16),
+            SizedBox(height: isMobile ? 12 : 0, width: isMobile ? 0 : 16),
             SizedBox(
               width: isMobile ? double.infinity : null,
               child: OutlinedButton(
@@ -271,15 +273,15 @@ class _LandingScreenState extends State<LandingScreen> {
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Color(0xFFE5E7EB)),
                   backgroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+                  padding: EdgeInsets.symmetric(horizontal: 24, vertical: isMobile ? 14 : 20),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
+                    borderRadius: BorderRadius.circular(24),
                   ),
                 ),
                 child: Text(
                   'Se connecter',
                   style: GoogleFonts.inter(
-                    fontSize: 16,
+                    fontSize: 15,
                     color: textDark,
                     fontWeight: FontWeight.w600,
                   ),
@@ -288,12 +290,12 @@ class _LandingScreenState extends State<LandingScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 30),
+        const SizedBox(height: 24),
         Row(
           mainAxisAlignment: isDesktop ? MainAxisAlignment.start : MainAxisAlignment.center,
           children: [
             _buildStatItem('100%', 'Sécurisé', isMobile),
-            const SizedBox(width: 40),
+            const SizedBox(width: 32),
             _buildStatItem('IA', 'Prédictive', isMobile),
           ],
         ),
@@ -303,11 +305,11 @@ class _LandingScreenState extends State<LandingScreen> {
 
   Widget _buildHeroImage(bool isMobile) {
     return Container(
-      height: isMobile ? 300 : 500,
+      height: isMobile ? 220 : 500,
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -321,7 +323,7 @@ class _LandingScreenState extends State<LandingScreen> {
         children: [
           Positioned.fill(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(20),
               child: Image.asset(
                 'assets/images/heroImage.jpeg',
                 fit: BoxFit.cover,
@@ -329,13 +331,13 @@ class _LandingScreenState extends State<LandingScreen> {
             ),
           ),
           Positioned(
-            top: isMobile ? 10 : 40,
-            left: isMobile ? 10 : -20,
+            top: isMobile ? 8 : 40,
+            left: isMobile ? 8 : -20,
             child: _buildFloatingBadge(Icons.check_circle, 'Contenu validé par l\'IA', isMobile),
           ),
           Positioned(
-            bottom: isMobile ? 10 : 40,
-            right: isMobile ? 10 : -20,
+            bottom: isMobile ? 8 : 40,
+            right: isMobile ? 8 : -20,
             child: _buildFloatingBadge(Icons.shield, 'Preuve sauvegardée', isMobile),
           ),
         ],
@@ -368,10 +370,10 @@ class _LandingScreenState extends State<LandingScreen> {
 
   Widget _buildFloatingBadge(IconData icon, String text, bool isMobile) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 16, vertical: isMobile ? 8 : 12),
+      padding: EdgeInsets.symmetric(horizontal: isMobile ? 10 : 16, vertical: isMobile ? 6 : 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.08),
@@ -383,12 +385,12 @@ class _LandingScreenState extends State<LandingScreen> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: const Color(0xFF10B981), size: isMobile ? 16 : 20),
-          const SizedBox(width: 8),
+          Icon(icon, color: const Color(0xFF10B981), size: isMobile ? 14 : 20),
+          const SizedBox(width: 6),
           Text(
             text,
             style: GoogleFonts.inter(
-              fontSize: isMobile ? 12 : 14,
+              fontSize: isMobile ? 11 : 14,
               fontWeight: FontWeight.w600,
               color: textDark,
             ),
@@ -431,47 +433,47 @@ class _LandingScreenState extends State<LandingScreen> {
   Widget _buildProblemSection(bool isDesktop, bool isMobile) {
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 20 : (isDesktop ? 80 : 40), 
-        vertical: isMobile ? 40 : 80
+        horizontal: isMobile ? 16 : (isDesktop ? 80 : 40), 
+        vertical: isMobile ? 32 : 80
       ),
       child: Column(
         children: [
           Text(
             'Les réseaux sociaux peuvent être dangereux',
             style: GoogleFonts.outfit(
-              fontSize: isMobile ? 28 : 36,
+              fontSize: isMobile ? 22 : 36,
               fontWeight: FontWeight.bold,
               color: textDark,
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: isMobile ? 12 : 16),
           Text(
             'Découvrez comment SocialWise vous protège au quotidien.',
             style: GoogleFonts.inter(
-              fontSize: isMobile ? 16 : 18,
+              fontSize: isMobile ? 14 : 18,
               color: textLight,
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 40),
+          SizedBox(height: isMobile ? 24 : 40),
           isDesktop
             ? Row(
                 children: [
-                  Expanded(child: _buildFeatureCard(Icons.warning_amber_rounded, 'Cyberharcèlement', 'Notre IA détecte les comportements toxiques avant qu\'ils ne vous atteignent.')),
+                  Expanded(child: _buildFeatureCard(isMobile, Icons.warning_amber_rounded, 'Cyberharcèlement', 'Notre IA détecte les comportements toxiques avant qu\'ils ne vous atteignent.')),
                   const SizedBox(width: 24),
-                  Expanded(child: _buildFeatureCard(Icons.lock_outline_rounded, 'Sécurité des données', 'Vos informations personnelles sont chiffrées et gardées en sécurité.')),
+                  Expanded(child: _buildFeatureCard(isMobile, Icons.lock_outline_rounded, 'Sécurité des données', 'Vos informations personnelles sont chiffrées et gardées en sécurité.')),
                   const SizedBox(width: 24),
-                  Expanded(child: _buildFeatureCard(Icons.school_outlined, 'Éducation numérique', 'Apprenez à mieux gérer votre présence en ligne avec nos modules interactifs.')),
+                  Expanded(child: _buildFeatureCard(isMobile, Icons.school_outlined, 'Éducation numérique', 'Apprenez à mieux gérer votre présence en ligne avec nos modules interactifs.')),
                 ],
               )
             : Column(
                 children: [
-                  _buildFeatureCard(Icons.warning_amber_rounded, 'Cyberharcèlement', 'Notre IA détecte les comportements toxiques avant qu\'ils ne vous atteignent.'),
-                  const SizedBox(height: 16),
-                  _buildFeatureCard(Icons.lock_outline_rounded, 'Sécurité des données', 'Vos informations personnelles sont chiffrées et gardées en sécurité.'),
-                  const SizedBox(height: 16),
-                  _buildFeatureCard(Icons.school_outlined, 'Éducation numérique', 'Apprenez à mieux gérer votre présence en ligne avec nos modules interactifs.'),
+                  _buildFeatureCard(isMobile, Icons.warning_amber_rounded, 'Cyberharcèlement', 'Notre IA détecte les comportements toxiques avant qu\'ils ne vous atteignent.'),
+                  SizedBox(height: isMobile ? 16 : 24),
+                  _buildFeatureCard(isMobile, Icons.lock_outline_rounded, 'Sécurité des données', 'Vos informations personnelles sont chiffrées et gardées en sécurité.'),
+                  SizedBox(height: isMobile ? 16 : 24),
+                  _buildFeatureCard(isMobile, Icons.school_outlined, 'Éducation numérique', 'Apprenez à mieux gérer votre présence en ligne avec nos modules interactifs.'),
                 ],
               ),
         ],
@@ -479,13 +481,13 @@ class _LandingScreenState extends State<LandingScreen> {
     );
   }
 
-  Widget _buildFeatureCard(IconData icon, String title, String description) {
+  Widget _buildFeatureCard(bool isMobile, IconData icon, String title, String description) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(32),
+      padding: EdgeInsets.all(isMobile ? 20 : 32),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.03),
@@ -498,27 +500,27 @@ class _LandingScreenState extends State<LandingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(isMobile ? 12 : 16),
             decoration: BoxDecoration(
               color: primaryBlue.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: primaryBlue, size: 32),
+            child: Icon(icon, color: primaryBlue, size: isMobile ? 24 : 32),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: isMobile ? 16 : 24),
           Text(
             title,
             style: GoogleFonts.outfit(
-              fontSize: 22,
+              fontSize: isMobile ? 18 : 22,
               fontWeight: FontWeight.bold,
               color: textDark,
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: isMobile ? 8 : 12),
           Text(
             description,
             style: GoogleFonts.inter(
-              fontSize: 16,
+              fontSize: isMobile ? 14 : 16,
               color: textLight,
               height: 1.5,
             ),
@@ -530,11 +532,11 @@ class _LandingScreenState extends State<LandingScreen> {
 
   Widget _buildSolutionSection(bool isDesktop, bool isMobile) {
     final imageWidget = Container(
-      height: isMobile ? 250 : 400,
+      height: isMobile ? 200 : 400,
       width: double.infinity,
       decoration: BoxDecoration(
         color: const Color(0xFFF3F4F6),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         image: const DecorationImage(
           image: AssetImage('assets/images/azerty.jpeg'),
           fit: BoxFit.cover,
@@ -548,36 +550,36 @@ class _LandingScreenState extends State<LandingScreen> {
         Text(
           'La solution tout-en-un pour votre sécurité',
           style: GoogleFonts.outfit(
-            fontSize: isMobile ? 28 : 36,
+            fontSize: isMobile ? 22 : 36,
             fontWeight: FontWeight.bold,
             color: textDark,
             height: 1.2,
           ),
           textAlign: isDesktop ? TextAlign.left : TextAlign.center,
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: isMobile ? 16 : 24),
         Text(
           'SocialWise combine une IA avancée avec des modules d\'éducation pour vous offrir une expérience en ligne sereine.',
           style: GoogleFonts.inter(
-            fontSize: isMobile ? 16 : 18,
+            fontSize: isMobile ? 14 : 18,
             color: textLight,
             height: 1.5,
           ),
           textAlign: isDesktop ? TextAlign.left : TextAlign.center,
         ),
-        const SizedBox(height: 32),
+        SizedBox(height: isMobile ? 24 : 32),
         _buildBulletPoint('Analyse prédictive des messages'),
-        const SizedBox(height: 16),
+        SizedBox(height: isMobile ? 12 : 16),
         _buildBulletPoint('Coffre-fort numérique sécurisé'),
-        const SizedBox(height: 16),
+        SizedBox(height: isMobile ? 12 : 16),
         _buildBulletPoint('Accompagnement psychologique'),
       ],
     );
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 20 : (isDesktop ? 80 : 40), 
-        vertical: isMobile ? 40 : 80
+        horizontal: isMobile ? 16 : (isDesktop ? 80 : 40), 
+        vertical: isMobile ? 32 : 80
       ),
       color: Colors.white,
       child: isDesktop
@@ -591,7 +593,7 @@ class _LandingScreenState extends State<LandingScreen> {
           : Column(
               children: [
                 imageWidget,
-                const SizedBox(height: 40),
+                const SizedBox(height: 32),
                 textWidget,
               ],
             ),
@@ -602,13 +604,13 @@ class _LandingScreenState extends State<LandingScreen> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.check_circle_rounded, color: primaryBlue, size: 24),
-        const SizedBox(width: 12),
+        Icon(Icons.check_circle_rounded, color: primaryBlue, size: 20),
+        const SizedBox(width: 10),
         Flexible(
           child: Text(
             text,
             style: GoogleFonts.inter(
-              fontSize: 16,
+              fontSize: 14,
               color: textDark,
               fontWeight: FontWeight.w500,
             ),
@@ -621,38 +623,38 @@ class _LandingScreenState extends State<LandingScreen> {
   Widget _buildTestimonialsSection(bool isDesktop, bool isMobile) {
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 20 : (isDesktop ? 80 : 40), 
-        vertical: isMobile ? 40 : 80
+        horizontal: isMobile ? 16 : (isDesktop ? 80 : 40), 
+        vertical: isMobile ? 32 : 80
       ),
       child: Column(
         children: [
           Text(
             'Ce que nos utilisateurs disent',
             style: GoogleFonts.outfit(
-              fontSize: isMobile ? 28 : 36,
+              fontSize: isMobile ? 22 : 36,
               fontWeight: FontWeight.bold,
               color: textDark,
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 40),
+          SizedBox(height: isMobile ? 24 : 40),
           isDesktop
             ? Row(
                 children: [
-                  Expanded(child: _buildTestimonialCard('Un outil indispensable', 'SocialWise a changé ma façon d\'utiliser les réseaux sociaux.', 'Marie D.')),
+                  Expanded(child: _buildTestimonialCard(isMobile, 'Un outil indispensable', 'SocialWise a changé ma façon d\'utiliser les réseaux sociaux.', 'Marie D.')),
                   const SizedBox(width: 24),
-                  Expanded(child: _buildTestimonialCard('Sécurité avant tout', 'Le coffre-fort numérique est une fonctionnalité incroyable.', 'Thomas L.')),
+                  Expanded(child: _buildTestimonialCard(isMobile, 'Sécurité avant tout', 'Le coffre-fort numérique est une fonctionnalité incroyable.', 'Thomas L.')),
                   const SizedBox(width: 24),
-                  Expanded(child: _buildTestimonialCard('Très éducatif', 'Les modules d\'apprentissage sont très bien faits et utiles.', 'Sophie M.')),
+                  Expanded(child: _buildTestimonialCard(isMobile, 'Très éducatif', 'Les modules d\'apprentissage sont très bien faits et utiles.', 'Sophie M.')),
                 ],
               )
             : Column(
                 children: [
-                  _buildTestimonialCard('Un outil indispensable', 'SocialWise a changé ma façon d\'utiliser les réseaux sociaux.', 'Marie D.'),
-                  const SizedBox(height: 16),
-                  _buildTestimonialCard('Sécurité avant tout', 'Le coffre-fort numérique est une fonctionnalité incroyable.', 'Thomas L.'),
-                  const SizedBox(height: 16),
-                  _buildTestimonialCard('Très éducatif', 'Les modules d\'apprentissage sont très bien faits et utiles.', 'Sophie M.'),
+                  _buildTestimonialCard(isMobile, 'Un outil indispensable', 'SocialWise a changé ma façon d\'utiliser les réseaux sociaux.', 'Marie D.'),
+                  SizedBox(height: isMobile ? 16 : 24),
+                  _buildTestimonialCard(isMobile, 'Sécurité avant tout', 'Le coffre-fort numérique est une fonctionnalité incroyable.', 'Thomas L.'),
+                  SizedBox(height: isMobile ? 16 : 24),
+                  _buildTestimonialCard(isMobile, 'Très éducatif', 'Les modules d\'apprentissage sont très bien faits et utiles.', 'Sophie M.'),
                 ],
               ),
         ],
@@ -660,32 +662,32 @@ class _LandingScreenState extends State<LandingScreen> {
     );
   }
 
-  Widget _buildTestimonialCard(String title, String content, String author) {
+  Widget _buildTestimonialCard(bool isMobile, String title, String content, String author) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(32),
+      padding: EdgeInsets.all(isMobile ? 20 : 32),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.grey.shade200),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: List.generate(5, (index) => const Icon(Icons.star_rounded, color: Colors.cyan, size: 20)),
+            children: List.generate(5, (index) => Icon(Icons.star_rounded, color: Colors.cyan, size: isMobile ? 16 : 20)),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: isMobile ? 12 : 16),
           Text(
             title,
-            style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 18, color: textDark),
+            style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: isMobile ? 16 : 18, color: textDark),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: isMobile ? 8 : 12),
           Text(
             content,
-            style: GoogleFonts.inter(color: textLight, height: 1.5),
+            style: GoogleFonts.inter(color: textLight, height: 1.5, fontSize: isMobile ? 13 : 15),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: isMobile ? 16 : 24),
           Text(
             author,
             style: GoogleFonts.inter(fontWeight: FontWeight.w600, color: textDark),
@@ -699,12 +701,12 @@ class _LandingScreenState extends State<LandingScreen> {
     return Container(
       width: double.infinity,
       margin: EdgeInsets.symmetric(
-        horizontal: isMobile ? 20 : (isDesktop ? 80 : 40), 
-        vertical: isMobile ? 20 : 40
+        horizontal: isMobile ? 16 : (isDesktop ? 80 : 40), 
+        vertical: isMobile ? 16 : 40
       ),
       padding: EdgeInsets.symmetric(
         horizontal: isMobile ? 20 : 40, 
-        vertical: isMobile ? 40 : 60
+        vertical: isMobile ? 32 : 60
       ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -712,29 +714,29 @@ class _LandingScreenState extends State<LandingScreen> {
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         children: [
           Text(
             'Prêt à naviguer en toute sécurité ?',
             style: GoogleFonts.outfit(
-              fontSize: isMobile ? 28 : 40,
+              fontSize: isMobile ? 22 : 40,
               fontWeight: FontWeight.bold,
               color: Colors.white,
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: isMobile ? 16 : 24),
           Text(
             'Rejoignez des milliers d\'utilisateurs qui font confiance à SocialWise.',
             style: GoogleFonts.inter(
-              fontSize: isMobile ? 16 : 18,
+              fontSize: isMobile ? 14 : 18,
               color: Colors.white.withOpacity(0.9),
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 40),
+          SizedBox(height: isMobile ? 24 : 40),
           SizedBox(
             width: isMobile ? double.infinity : null,
             child: ElevatedButton(
@@ -743,15 +745,15 @@ class _LandingScreenState extends State<LandingScreen> {
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
+                padding: EdgeInsets.symmetric(horizontal: 32, vertical: isMobile ? 14 : 20),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(24),
                 ),
               ),
               child: Text(
                 'Commencer maintenant',
                 style: GoogleFonts.inter(
-                  fontSize: 16,
+                  fontSize: 15,
                   color: primaryBlue,
                   fontWeight: FontWeight.bold,
                 ),
@@ -766,8 +768,8 @@ class _LandingScreenState extends State<LandingScreen> {
   Widget _buildFooter(bool isDesktop, bool isMobile) {
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 20 : (isDesktop ? 80 : 40), 
-        vertical: 40
+        horizontal: isMobile ? 16 : (isDesktop ? 80 : 40), 
+        vertical: 32
       ),
       color: Colors.white,
       child: !isDesktop
@@ -777,21 +779,21 @@ class _LandingScreenState extends State<LandingScreen> {
                 Text(
                   'SocialWise',
                   style: GoogleFonts.outfit(
-                    fontSize: 24,
+                    fontSize: 20,
                     fontWeight: FontWeight.bold,
                     color: textDark,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 Text(
                   'Votre partenaire de sécurité numérique.',
-                  style: GoogleFonts.inter(color: textLight),
+                  style: GoogleFonts.inter(color: textLight, fontSize: 13),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 Wrap(
                   alignment: WrapAlignment.center,
-                  spacing: 24,
+                  spacing: 20,
                   runSpacing: 12,
                   children: [
                     _footerLink('Mentions légales'),
@@ -815,7 +817,7 @@ class _LandingScreenState extends State<LandingScreen> {
                         color: textDark,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     Text(
                       'Votre partenaire de sécurité numérique.',
                       style: GoogleFonts.inter(color: textLight),

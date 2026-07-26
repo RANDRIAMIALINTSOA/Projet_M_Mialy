@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 
 const _primary = AppColors.sidebarTop;
@@ -53,11 +54,26 @@ class AdminContentScreen extends StatelessWidget {
                 flex: 3,
                 child: Row(
                   children: [
-                    Expanded(child: _buildActionCard(Icons.add_rounded, 'Créer Module', true)),
+                    Expanded(
+                      child: InkWell(
+                        onTap: () => context.push('/adminspace/content/create-module'),
+                        child: _buildActionCard(Icons.add_rounded, 'Créer Module', true)
+                      )
+                    ),
                     const SizedBox(width: 16),
-                    Expanded(child: _buildActionCard(Icons.video_library_rounded, 'Média', false)),
+                    Expanded(
+                      child: InkWell(
+                        onTap: () => context.push('/adminspace/content/media'),
+                        child: _buildActionCard(Icons.video_library_rounded, 'Média', false)
+                      )
+                    ),
                     const SizedBox(width: 16),
-                    Expanded(child: _buildActionCard(Icons.quiz_rounded, 'Quiz', false)),
+                    Expanded(
+                      child: InkWell(
+                        onTap: () => context.push('/adminspace/content/quiz'),
+                        child: _buildActionCard(Icons.quiz_rounded, 'Quiz', false)
+                      )
+                    ),
                   ],
                 ),
               ),
@@ -267,7 +283,8 @@ class AdminContentScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: _textDark)),
+              Expanded(child: Text(title, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: _textDark), overflow: TextOverflow.ellipsis)),
+              const SizedBox(width: 8),
               Text(lastEdited, style: GoogleFonts.inter(fontSize: 11, color: _textLight)),
             ],
           ),
@@ -327,7 +344,7 @@ class AdminContentScreen extends StatelessWidget {
             crossAxisCount: 2,
             mainAxisSpacing: 16,
             crossAxisSpacing: 16,
-            childAspectRatio: 1.8,
+            childAspectRatio: 1.45,
             children: [
               _ModuleCard(
                 title: 'Cyber-Sécurité',

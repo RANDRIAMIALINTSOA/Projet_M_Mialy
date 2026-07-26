@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/responsive.dart';
 
 const _primary = AppColors.sidebarTop;
 const _primaryLight = AppColors.sidebarBottom;
@@ -15,111 +16,54 @@ class AdminDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(left: 32, right: 32, top: 32, bottom: 32),
+      padding: context.pagePadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header section
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                flex: 2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Vue d\'ensemble de la Plateforme',
-                      style: GoogleFonts.outfit(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: _textDark,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'Surveillance en temps réel des métriques clés.\nDernière mise à jour: Il y a 2 minutes',
-                      style: GoogleFonts.inter(
-                        fontSize: 16,
-                        color: _textLight,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 20),
-              // Header actions
-              Expanded(
-                flex: 3,
-                child: Row(
-                  children: [
-                    Expanded(child: _buildActionCard(Icons.refresh_rounded, 'Actualiser', true)),
-                    const SizedBox(width: 16),
-                    Expanded(child: _buildActionCard(Icons.file_download_rounded, 'Exporter', false)),
-                    const SizedBox(width: 16),
-                    Expanded(child: _buildActionCard(Icons.schedule_rounded, 'Planifier', false)),
-                  ],
-                ),
-              ),
+          ResponsivePageHeader(
+            title: 'Vue d\'ensemble de la Plateforme',
+            subtitle: 'Surveillance en temps réel des métriques clés.\nDernière mise à jour: Il y a 2 minutes',
+            actions: [
+              _buildActionCard(Icons.refresh_rounded, 'Actualiser', true),
+              _buildActionCard(Icons.file_download_rounded, 'Exporter', false),
+              _buildActionCard(Icons.schedule_rounded, 'Planifier', false),
             ],
           ),
-          const SizedBox(height: 40),
-          
-          // KPI Cards Row
-          Row(
+          SizedBox(height: context.isMobile ? 24 : 40),
+          ResponsiveGrid(
+            mobileColumns: 1,
+            tabletColumns: 2,
+            desktopColumns: 4,
             children: [
-              Expanded(child: _KPICard(title: 'Utilisateurs Actifs', value: '1,248', subtitle: '+12% ce mois', icon: Icons.people_rounded, color: Colors.blue, progress: 0.78)),
-              const SizedBox(width: 16),
-              Expanded(child: _KPICard(title: 'Analyses IA', value: '8,542', subtitle: '+24% ce mois', icon: Icons.auto_awesome, color: _primary, progress: 0.65)),
-              const SizedBox(width: 16),
-              Expanded(child: _KPICard(title: 'Taux de Validation', value: '34.6%', subtitle: '+5.2% ce mois', icon: Icons.verified_rounded, color: Colors.green, progress: 0.85)),
-              const SizedBox(width: 16),
-              Expanded(child: _KPICard(title: 'Signalements', value: '08', subtitle: '-2% ce mois', icon: Icons.warning_amber_rounded, color: Colors.teal, progress: 0.12)),
+              _KPICard(title: 'Utilisateurs Actifs', value: '1,248', subtitle: '+12% ce mois', icon: Icons.people_rounded, color: Colors.blue, progress: 0.78),
+              _KPICard(title: 'Analyses IA', value: '8,542', subtitle: '+24% ce mois', icon: Icons.auto_awesome, color: _primary, progress: 0.65),
+              _KPICard(title: 'Taux de Validation', value: '34.6%', subtitle: '+5.2% ce mois', icon: Icons.verified_rounded, color: Colors.green, progress: 0.85),
+              _KPICard(title: 'Signalements', value: '08', subtitle: '-2% ce mois', icon: Icons.warning_amber_rounded, color: Colors.teal, progress: 0.12),
             ],
           ),
           const SizedBox(height: 24),
-          
-          // Main content grid
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Left Column (Charts & Analytics)
-              Expanded(
-                flex: 4,
-                child: Column(
-                  children: [
-                    _buildAnalyticsCard(),
-                    const SizedBox(height: 20),
-                    _buildPerformanceCard(),
-                  ],
-                ),
+          ResponsiveColumns(
+            columns: [
+              Column(
+                children: [
+                  _buildAnalyticsCard(context),
+                  const SizedBox(height: 20),
+                  _buildPerformanceCard(),
+                ],
               ),
-              const SizedBox(width: 20),
-              
-              // Middle Column (Recent Activity & Alerts)
-              Expanded(
-                flex: 4,
-                child: Column(
-                  children: [
-                    _buildAlertsCard(),
-                    const SizedBox(height: 20),
-                    _buildActivityFeedCard(),
-                  ],
-                ),
+              Column(
+                children: [
+                  _buildAlertsCard(),
+                  const SizedBox(height: 20),
+                  _buildActivityFeedCard(),
+                ],
               ),
-              const SizedBox(width: 20),
-              
-              // Right Column (Quick Actions & System Status)
-              Expanded(
-                flex: 3,
-                child: Column(
-                  children: [
-                    _buildQuickActionsCard(),
-                    const SizedBox(height: 20),
-                    _buildSystemHealthCard(),
-                  ],
-                ),
+              Column(
+                children: [
+                  _buildQuickActionsCard(),
+                  const SizedBox(height: 20),
+                  _buildSystemHealthCard(),
+                ],
               ),
             ],
           ),
@@ -191,7 +135,7 @@ class AdminDashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAnalyticsCard() {
+  Widget _buildAnalyticsCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -202,23 +146,40 @@ class AdminDashboardScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text('Analyse des Utilisateurs', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
-              ),
-              const SizedBox(width: 12),
-              Row(
-                children: [
-                  _TimeFilter(label: '7J', isSelected: true),
-                  const SizedBox(width: 8),
-                  _TimeFilter(label: '30J', isSelected: false),
-                  const SizedBox(width: 8),
-                  _TimeFilter(label: '90J', isSelected: false),
-                ],
-              ),
-            ],
-          ),
+          context.isMobile
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Analyse des Utilisateurs', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _TimeFilter(label: '7J', isSelected: true),
+                        _TimeFilter(label: '30J', isSelected: false),
+                        _TimeFilter(label: '90J', isSelected: false),
+                      ],
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(
+                      child: Text('Analyse des Utilisateurs', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
+                    ),
+                    const SizedBox(width: 12),
+                    Row(
+                      children: [
+                        _TimeFilter(label: '7J', isSelected: true),
+                        const SizedBox(width: 8),
+                        _TimeFilter(label: '30J', isSelected: false),
+                        const SizedBox(width: 8),
+                        _TimeFilter(label: '90J', isSelected: false),
+                      ],
+                    ),
+                  ],
+                ),
           const SizedBox(height: 24),
           SizedBox(
             height: 200,

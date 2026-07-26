@@ -8,6 +8,7 @@ class EduData {
       description: 'Démarrez votre parcours en toute sécurité. Protégez votre compte et identifiez les premières menaces.',
       colorHex: 0xFFFF6B35,
       iconName: 'shield',
+      imagePath: 'assets/images/security.png',
       lessons: [
         LessonData('Bienvenue sur SocialWise', 'Prise en main de la plateforme et de ses fonctionnalités.', 8),
         LessonData('Sécurité de votre compte', 'Protégez vos accès avec un mot de passe robuste et le 2FA.', 10),
@@ -29,6 +30,7 @@ class EduData {
       description: 'Comprenez les mécanismes du cyberharcèlement et apprenez à réagir efficacement pour vous protéger.',
       colorHex: 0xFFE53935,
       iconName: 'warning',
+      imagePath: 'assets/images/cyberBulluing.jpeg',
       lessons: [
         LessonData('Reconnaître le cyberharcèlement', 'Définition, formes et exemples concrets.', 10),
         LessonData('L\'ingénierie sociale', 'Comment les manipulateurs exploitent la confiance en ligne.', 12),
@@ -54,6 +56,7 @@ class EduData {
       description: 'Prenez le contrôle de vos données personnelles. Comprenez ce que vous partagez et comment vous protéger.',
       colorHex: 0xFF1E88E5,
       iconName: 'fingerprint',
+      imagePath: 'assets/images/dataPrivacy.jpeg',
       lessons: [
         LessonData('Vos traces numériques', 'Ce que vous laissez sur internet sans le savoir.', 10),
         LessonData('RGPD et vos droits', 'Vos droits légaux sur vos données en Europe.', 15),
@@ -74,6 +77,7 @@ class EduData {
       description: 'Développez votre esprit critique face aux contenus viraux. Apprenez à distinguer le vrai du faux.',
       colorHex: 0xFF00897B,
       iconName: 'newspaper',
+      imagePath: 'assets/images/FakeNews.jpeg',
       lessons: [
         LessonData('Vérifier ses sources', 'Méthodes pour valider l\'authenticité d\'une information.', 8),
         LessonData('Les mécanismes des Fake News', 'Comment les fausses informations se propagent.', 6),
@@ -98,6 +102,7 @@ class EduData {
       description: 'Adoptez des comportements numériques positifs pour vous et votre communauté en ligne.',
       colorHex: 0xFFE91E63,
       iconName: 'favorite',
+      imagePath: 'assets/images/cultureNumerique.jpeg',
       lessons: [
         LessonData('Bien-être numérique', 'Gérer son temps d\'écran et trouver l\'équilibre en ligne.', 10),
         LessonData('Contribution positive', 'Participer à une communauté numérique saine.', 8),
@@ -126,6 +131,7 @@ class ModuleData {
   final String description;
   final int colorHex;
   final String iconName;
+  final String imagePath;
   final List<LessonData> lessons;
   final List<QuizQuestion> quizQuestions;
   final FunctionalTestData? functionalTest;
@@ -134,6 +140,7 @@ class ModuleData {
   const ModuleData({
     required this.id, required this.title, required this.category,
     required this.description, required this.colorHex, required this.iconName,
+    required this.imagePath,
     required this.lessons, required this.quizQuestions,
     required this.functionalTest, required this.unlocksNext,
   });

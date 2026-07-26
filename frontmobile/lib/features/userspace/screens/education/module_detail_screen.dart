@@ -12,6 +12,7 @@ import 'proof_vault_test_screen.dart';
 import 'ai_analyzer_test_screen.dart';
 import '../user_main_screen.dart';
 import '../../../../core/theme/app_colors.dart';
+import 'edu_data.dart';
 
 const _primary = AppColors.sidebarTop;
 const _textDark = AppColors.textDark;
@@ -261,6 +262,18 @@ class ModuleDetailScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (EduData.getById(moduleId)?.imagePath != null) ...[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: Image.asset(
+                      EduData.getById(moduleId)!.imagePath,
+                      height: 200,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                ],
                 // ── À propos de ce module ──
                 Text('À propos de ce module', style: GoogleFonts.outfit(fontSize: 22, fontWeight: FontWeight.bold, color: _textDark)),
                 const SizedBox(height: 6),

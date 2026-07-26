@@ -43,65 +43,71 @@ class _AuthScreenState extends State<AuthScreen> {
 
   // ─────────────────────────────  MOBILE  ──────────────────────────────────
   Widget _buildMobileLayout() {
-    return Stack(
-      children: [
-        Positioned(
-          top: -100, right: -50,
-          child: _Blob(color: AppColors.blobPurple.withOpacity(0.12), size: 350),
-        ),
-        Positioned(
-          bottom: -50, left: -100,
-          child: _Blob(color: AppColors.blobPink.withOpacity(0.08), size: 400),
-        ),
-        SafeArea(
-          child: Column(
+    return SafeArea(
+      child: Stack(
+        children: [
+          Positioned(
+            top: -100, right: -50,
+            child: _Blob(color: AppColors.blobPurple.withOpacity(0.12), size: 350),
+          ),
+          Positioned(
+            bottom: -50, left: -100,
+            child: _Blob(color: AppColors.blobPink.withOpacity(0.08), size: 400),
+          ),
+          Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 child: Row(children: [
                   IconButton(
                     onPressed: () => context.pop(),
                     icon: const Icon(Icons.arrow_back_ios_new_rounded,
                         color: AppColors.textDark, size: 20),
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(40, 40),
+                    ),
                   ),
                 ]),
               ),
               Expanded(
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 30),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: _buildSharedContent(showLogo: true),
                 ),
               ),
             ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   // ─────────────────────────────  TABLET  ──────────────────────────────────
   Widget _buildTabletLayout() {
-    return Stack(
-      children: [
-        Positioned(
-          top: -100, right: -50,
-          child: _Blob(color: AppColors.blobPurple.withOpacity(0.12), size: 450),
-        ),
-        Positioned(
-          bottom: -50, left: -100,
-          child: _Blob(color: AppColors.blobPink.withOpacity(0.08), size: 500),
-        ),
-        SafeArea(
-          child: Column(
+    return SafeArea(
+      child: Stack(
+        children: [
+          Positioned(
+            top: -100, right: -50,
+            child: _Blob(color: AppColors.blobPurple.withOpacity(0.12), size: 450),
+          ),
+          Positioned(
+            bottom: -50, left: -100,
+            child: _Blob(color: AppColors.blobPink.withOpacity(0.08), size: 500),
+          ),
+          Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 child: Row(children: [
                   IconButton(
                     onPressed: () => context.pop(),
                     icon: const Icon(Icons.arrow_back_ios_new_rounded,
                         color: AppColors.textDark, size: 20),
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(40, 40),
+                    ),
                   ),
                 ]),
               ),
@@ -111,7 +117,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     constraints: const BoxConstraints(maxWidth: 500),
                     child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: 40),
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
                       child: _buildSharedContent(showLogo: true),
                     ),
                   ),
@@ -119,8 +125,8 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
             ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -422,10 +428,10 @@ class _AuthScreenState extends State<AuthScreen> {
           const SizedBox(height: 12),
           Text('SocialWise',
               style: GoogleFonts.outfit(
-                  fontSize: 24,
+                  fontSize: 22,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textDark)),
-          const SizedBox(height: 30),
+          const SizedBox(height: 24),
         ],
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 400),
@@ -434,7 +440,7 @@ class _AuthScreenState extends State<AuthScreen> {
             children: [
               Text(_isLogin ? 'Bon retour !' : 'Créez un compte',
                   style: GoogleFonts.outfit(
-                      fontSize: 32,
+                      fontSize: 28,
                       fontWeight: FontWeight.w800,
                       color: AppColors.textDark),
                   textAlign: TextAlign.center),
@@ -450,7 +456,7 @@ class _AuthScreenState extends State<AuthScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 50),
+        const SizedBox(height: 32),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 300),
           transitionBuilder: (child, anim) => FadeTransition(opacity: anim, child: child),
@@ -458,7 +464,7 @@ class _AuthScreenState extends State<AuthScreen> {
               ? LoginForm(key: const ValueKey('lf'), onToggle: _toggleAuth)
               : RegisterForm(key: const ValueKey('rf'), onToggle: _toggleAuth),
         ),
-        const SizedBox(height: 30),
+        const SizedBox(height: 24),
       ],
     );
   }

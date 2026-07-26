@@ -12,10 +12,13 @@ import 'features/userspace/screens/education/education_content.dart';
 import 'features/userspace/screens/education/views/module_detail_view.dart';
 import 'features/userspace/screens/education/views/lesson_view.dart';
 import 'features/userspace/screens/education/views/quiz_view.dart';
+import 'features/userspace/screens/education/views/proof_vault_view.dart';
+import 'features/userspace/screens/education/views/ai_analyzer_view.dart';
 import 'features/userspacevalide/screens/userspacevalide_main_screen.dart';
 import 'features/userspacevalide/screens/user_dashboard_screen.dart' as validated_space;
 import 'features/userspacevalide/screens/creation/creation_screen.dart';
 import 'features/userspacevalide/screens/coffre/user_vault_screen.dart';
+import 'features/userspacevalide/screens/coffre/add_proof_screen.dart';
 import 'features/userspacevalide/screens/historique/user_history_screen.dart';
 import 'features/userspacevalide/screens/notification/notification_screen.dart';
 import 'features/userspacevalide/screens/analyseai/user_analyse_ai_screen.dart';
@@ -23,6 +26,9 @@ import 'features/adminSpace/screens/admin_main_screen.dart';
 import 'features/adminSpace/screens/admin_dashboard_screen.dart';
 import 'features/adminSpace/screens/admin_users_screen.dart';
 import 'features/adminSpace/screens/admin_content_screen.dart';
+import 'features/adminSpace/screens/admin_create_module_screen.dart';
+import 'features/adminSpace/screens/admin_media_screen.dart';
+import 'features/adminSpace/screens/admin_quiz_screen.dart';
 import 'features/adminSpace/screens/admin_profile_screen.dart';
 
 // Data source (adjust import if located elsewhere)
@@ -112,6 +118,27 @@ final GoRouter appRouter = GoRouter(
         );
       },
     ),
+    GoRoute(
+      path: '/userspace/education/module/:moduleId/test',
+      builder: (context, state) {
+        final moduleId = state.pathParameters['moduleId'] ?? '';
+        final module = EduData.getById(moduleId);
+        final test = module?.functionalTest;
+        Widget child;
+        if (test?.type == FunctionalTestType.proofVault) {
+          child = ProofVaultView(module: module!);
+        } else if (test?.type == FunctionalTestType.aiAnalyzer) {
+          child = AiAnalyzerView(module: module!);
+        } else {
+          child = QuizView(module: module!);
+        }
+        return UserMainScreen(
+          initialIsValidated: false,
+          child: child,
+          currentPath: state.uri.toString(),
+        );
+      },
+    ),
     // Userspacevalide routes
     GoRoute(
       path: '/userspacevalide',
@@ -138,6 +165,13 @@ final GoRouter appRouter = GoRouter(
       path: '/userspacevalide/coffre',
       builder: (context, state) => const UserspacevalideMainScreen(
         child: UserVaultScreen(),
+        currentPath: '/userspacevalide/coffre',
+      ),
+    ),
+    GoRoute(
+      path: '/userspacevalide/coffre/addvault',
+      builder: (context, state) => const UserspacevalideMainScreen(
+        child: AddProofScreen(),
         currentPath: '/userspacevalide/coffre',
       ),
     ),
@@ -174,6 +208,27 @@ final GoRouter appRouter = GoRouter(
       path: '/adminspace/content',
       builder: (context, state) => const AdminMainScreen(
         child: AdminContentScreen(),
+        currentPath: '/adminspace/content',
+      ),
+    ),
+    GoRoute(
+      path: '/adminspace/content/create-module',
+      builder: (context, state) => const AdminMainScreen(
+        child: AdminCreateModuleScreen(),
+        currentPath: '/adminspace/content',
+      ),
+    ),
+    GoRoute(
+      path: '/adminspace/content/media',
+      builder: (context, state) => const AdminMainScreen(
+        child: AdminMediaScreen(),
+        currentPath: '/adminspace/content',
+      ),
+    ),
+    GoRoute(
+      path: '/adminspace/content/quiz',
+      builder: (context, state) => const AdminMainScreen(
+        child: AdminQuizScreen(),
         currentPath: '/adminspace/content',
       ),
     ),

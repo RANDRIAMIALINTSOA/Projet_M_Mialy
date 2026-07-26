@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'dart:io';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/responsive.dart';
 
 const _primary = AppColors.sidebarTop;
 const _primaryLight = AppColors.sidebarBottom;
@@ -28,6 +33,9 @@ class _CreationScreenState extends State<CreationScreen> with SingleTickerProvid
   String _proposedCorrection = "";
   List<String> _flaggedWords = [];
   late AnimationController _pulseController;
+  
+  XFile? _selectedImage;
+  final ImagePicker _picker = ImagePicker();
   
   @override
   void initState() {
@@ -119,33 +127,60 @@ class _CreationScreenState extends State<CreationScreen> with SingleTickerProvid
          backgroundColor: _success,
          behavior: SnackBarBehavior.floating,
          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-         margin: const EdgeInsets.all(16),
        )
      );
      // Reset
      setState(() {
        _textController.clear();
+       _selectedImage = null;
        _currentStep = CreationStep.composing;
      });
   }
 
-  Widget _buildStepIndicator() {
+  Future<void> _pickImage() async {
+    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+    if (image != null) {
+      setState(() {
+        _selectedImage = image;
+      });
+    }
+  }
+
+  void _showEmojiBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) {
+        return SizedBox(
+          height: 300,
+          child: EmojiPicker(
+            onEmojiSelected: (category, emoji) {
+              setState(() {
+                _textController.text = _textController.text + emoji.emoji;
+              });
+            },
+          ),
+        );
+      }
+    );
+  }
+
+  Widget _buildStepIndicator(bool isMobile) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 20),
+      padding: EdgeInsets.symmetric(vertical: isMobile ? 12 : 20),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _buildStepDot(0, 'Création', _currentStep != CreationStep.composing),
+          _buildStepDot(isMobile, 0, isMobile ? 'Créer' : 'Création', _currentStep != CreationStep.composing),
           _buildStepLine(0),
-          _buildStepDot(1, 'Analyse IA', _currentStep == CreationStep.success || _currentStep == CreationStep.rejected),
+          _buildStepDot(isMobile, 1, 'Analyse', _currentStep == CreationStep.success || _currentStep == CreationStep.rejected),
           _buildStepLine(1),
-          _buildStepDot(2, 'Publication', _currentStep == CreationStep.success),
+          _buildStepDot(isMobile, 2, 'Publier', _currentStep == CreationStep.success),
         ],
       ),
     );
   }
 
-  Widget _buildStepDot(int index, String label, bool isCompleted) {
+  Widget _buildStepDot(bool isMobile, int index, String label, bool isCompleted) {
     bool isActive = false;
     if (index == 0 && _currentStep == CreationStep.composing) isActive = true;
     if (index == 1 && _currentStep == CreationStep.analyzing) isActive = true;
@@ -175,7 +210,7 @@ class _CreationScreenState extends State<CreationScreen> with SingleTickerProvid
         Text(
           label,
           style: GoogleFonts.inter(
-            fontSize: 12,
+            fontSize: isMobile ? 10 : 12,
             fontWeight: isActive || isCompleted ? FontWeight.w600 : FontWeight.w400,
             color: isActive || isCompleted ? _textDark : _textLight,
           ),
@@ -231,6 +266,43 @@ class _CreationScreenState extends State<CreationScreen> with SingleTickerProvid
             style: GoogleFonts.inter(fontSize: 14, color: _textLight),
           ),
           const SizedBox(height: 24),
+          if (_selectedImage != null)
+            Stack(
+              children: [
+                Container(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  height: 150,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(15),
+                    image: DecorationImage(
+                      image: kIsWeb 
+                          ? NetworkImage(_selectedImage!.path) as ImageProvider
+                          : FileImage(File(_selectedImage!.path)),
+                      fit: BoxFit.cover,
+                    )
+                  ),
+                ),
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      color: Colors.black54,
+                      shape: BoxShape.circle,
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.close, color: Colors.white, size: 18),
+                      onPressed: () {
+                        setState(() {
+                          _selectedImage = null;
+                        });
+                      }
+                    ),
+                  )
+                )
+              ]
+            ),
           Container(
             decoration: BoxDecoration(
               color: _bgColor,
@@ -253,12 +325,12 @@ class _CreationScreenState extends State<CreationScreen> with SingleTickerProvid
           Row(
             children: [
               IconButton(
-                onPressed: () {},
+                onPressed: _pickImage,
                 icon: const Icon(Icons.image_outlined, color: _primary),
                 tooltip: 'Ajouter une image',
               ),
               IconButton(
-                onPressed: () {},
+                onPressed: _showEmojiBottomSheet,
                 icon: const Icon(Icons.tag_faces_rounded, color: _primary),
                 tooltip: 'Ajouter un emoji',
               ),
@@ -508,33 +580,36 @@ class _CreationScreenState extends State<CreationScreen> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = context.isMobile;
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(32),
+      padding: context.pagePadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsets.all(isMobile ? 10 : 12),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(colors: [_primary, _primaryLight]),
                   borderRadius: BorderRadius.circular(15),
                 ),
-                child: const Icon(Icons.create_rounded, color: _cardColor, size: 28),
+                child: Icon(Icons.create_rounded, color: _cardColor, size: isMobile ? 22 : 28),
               ),
-              const SizedBox(width: 16),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Créer une Publication', style: GoogleFonts.outfit(fontSize: 28, fontWeight: FontWeight.bold, color: _textDark)),
-                  Text('Rédigez, analysez et publiez en toute sécurité', style: GoogleFonts.inter(fontSize: 15, color: _textLight)),
-                ],
+              SizedBox(width: isMobile ? 12 : 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Créer une Publication', style: GoogleFonts.outfit(fontSize: context.titleFontSize, fontWeight: FontWeight.bold, color: _textDark)),
+                    Text('Rédigez, analysez et publiez en toute sécurité', style: GoogleFonts.inter(fontSize: context.subtitleFontSize, color: _textLight)),
+                  ],
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          _buildStepIndicator(),
+          SizedBox(height: isMobile ? 8 : 10),
+          _buildStepIndicator(isMobile),
           const SizedBox(height: 20),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 400),

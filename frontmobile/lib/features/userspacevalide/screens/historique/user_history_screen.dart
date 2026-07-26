@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/responsive.dart';
 
 const _primary = AppColors.sidebarTop;
-const _primaryLight = AppColors.sidebarBottom;
 const _textDark = AppColors.textDark;
 const _textLight = AppColors.textLight;
-
 const _cardColor = AppColors.cardBackground;
 
 class UserHistoryScreen extends StatelessWidget {
@@ -14,70 +13,84 @@ class UserHistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = context.isMobile;
     return Scaffold(
       backgroundColor: const Color(0xFFF8F5FF),
       body: SafeArea(
         child: Column(
           children: [
-            // Header
             Padding(
-              padding: const EdgeInsets.all(32),
-              child: Row(
-                children: [
-                  Text(
-                    "Historique des Analyses",
-                    style: GoogleFonts.outfit(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: _textDark,
-                    ),
-                  ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: _cardColor,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.grey.withOpacity(0.2)),
-                    ),
-                    child: Row(
+              padding: context.pagePadding,
+              child: isMobile
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Icon(Icons.filter_list_rounded, color: _primary, size: 20),
-                        const SizedBox(width: 8),
-                        Text("Filtrer", style: GoogleFonts.inter(fontWeight: FontWeight.w600, color: _textDark, fontSize: 14)),
+                        Text(
+                          "Historique des Analyses",
+                          style: GoogleFonts.outfit(
+                            fontSize: context.titleFontSize,
+                            fontWeight: FontWeight.bold,
+                            color: _textDark,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        _buildFilterButton(isMobile),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        Text(
+                          "Historique des Analyses",
+                          style: GoogleFonts.outfit(
+                            fontSize: context.titleFontSize,
+                            fontWeight: FontWeight.bold,
+                            color: _textDark,
+                          ),
+                        ),
+                        const Spacer(),
+                        _buildFilterButton(isMobile),
                       ],
                     ),
-                  ),
-                ],
-              ),
             ),
-            // Stats row
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
-              child: Row(
-                children: [
-                  Expanded(child: _StatCard(label: "Total", value: "128", color: _primary)),
-                  const SizedBox(width: 16),
-                  Expanded(child: _StatCard(label: "Conformes", value: "98", color: Colors.green)),
-                  const SizedBox(width: 16),
-                  Expanded(child: _StatCard(label: "Risques", value: "30", color: Colors.teal)),
-                ],
-              ),
+              padding: context.pagePaddingHorizontal,
+              child: isMobile
+                  ? Column(
+                      children: [
+                        _StatCard(label: "Total", value: "128", color: _primary),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(child: _StatCard(label: "Conformes", value: "98", color: Colors.green)),
+                            const SizedBox(width: 12),
+                            Expanded(child: _StatCard(label: "Risques", value: "30", color: Colors.teal)),
+                          ],
+                        ),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        Expanded(child: _StatCard(label: "Total", value: "128", color: _primary)),
+                        const SizedBox(width: 16),
+                        Expanded(child: _StatCard(label: "Conformes", value: "98", color: Colors.green)),
+                        const SizedBox(width: 16),
+                        Expanded(child: _StatCard(label: "Risques", value: "30", color: Colors.teal)),
+                      ],
+                    ),
             ),
-            const SizedBox(height: 24),
-            // History list
+            SizedBox(height: isMobile ? 16 : 24),
             Expanded(
               child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
+                padding: context.pagePaddingHorizontal,
                 itemCount: 8,
                 physics: const BouncingScrollPhysics(),
                 itemBuilder: (context, index) {
                   final isCompliant = index % 3 != 0;
                   return _HistoryCard(
                     platform: index % 2 == 0 ? "Facebook" : "Instagram",
-                    content: index % 2 == 0 
-                      ? "Ceci est une superbe journée au parc avec mon nouveau compagnon..." 
-                      : "Analyse d'une image promotionnelle pour le nouveau produit SocialWise.",
+                    content: index % 2 == 0
+                        ? "Ceci est une superbe journée au parc avec mon nouveau compagnon..."
+                        : "Analyse d'une image promotionnelle pour le nouveau produit SocialWise.",
                     date: "12 Juin 2026",
                     status: isCompliant ? "Conforme" : "Risque Détecté",
                     isCompliant: isCompliant,
@@ -85,6 +98,28 @@ class UserHistoryScreen extends StatelessWidget {
                 },
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFilterButton(bool isMobile) {
+    return Align(
+      alignment: isMobile ? Alignment.centerLeft : Alignment.centerRight,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: _cardColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.grey.withOpacity(0.2)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.filter_list_rounded, color: _primary, size: isMobile ? 18 : 20),
+            const SizedBox(width: 8),
+            Text("Filtrer", style: GoogleFonts.inter(fontWeight: FontWeight.w600, color: _textDark, fontSize: isMobile ? 13 : 14)),
           ],
         ),
       ),
@@ -101,17 +136,19 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = context.isMobile;
     return Container(
-      padding: const EdgeInsets.all(16),
+      width: double.infinity,
+      padding: EdgeInsets.all(isMobile ? 14 : 16),
       decoration: BoxDecoration(
         color: _cardColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(context.cardRadius),
         border: Border.all(color: Colors.grey.withOpacity(0.1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(value, style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.bold, color: color)),
+          Text(value, style: GoogleFonts.outfit(fontSize: isMobile ? 20 : 24, fontWeight: FontWeight.bold, color: color)),
           const SizedBox(height: 4),
           Text(label, style: GoogleFonts.inter(fontSize: 12, color: _textLight)),
         ],
@@ -137,14 +174,15 @@ class _HistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = context.isMobile;
     final statusColor = isCompliant ? Colors.green : Colors.redAccent;
-    
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(isMobile ? 16 : 20),
       decoration: BoxDecoration(
         color: _cardColor,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(context.cardRadius),
         border: Border.all(color: Colors.grey.withOpacity(0.1)),
       ),
       child: Column(
@@ -158,13 +196,13 @@ class _HistoryCard extends StatelessWidget {
                   Icon(
                     platform == "Facebook" ? Icons.facebook_rounded : Icons.camera_alt_rounded,
                     color: platform == "Facebook" ? Colors.blue[800] : Colors.indigo,
-                    size: 20,
+                    size: isMobile ? 18 : 20,
                   ),
                   const SizedBox(width: 10),
                   Text(
                     platform,
                     style: GoogleFonts.inter(
-                      fontSize: 13,
+                      fontSize: isMobile ? 12 : 13,
                       fontWeight: FontWeight.w600,
                       color: _textDark,
                     ),
@@ -172,7 +210,7 @@ class _HistoryCard extends StatelessWidget {
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: statusColor.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
@@ -180,7 +218,7 @@ class _HistoryCard extends StatelessWidget {
                 child: Text(
                   status,
                   style: GoogleFonts.inter(
-                    fontSize: 11,
+                    fontSize: 10,
                     fontWeight: FontWeight.w600,
                     color: statusColor,
                   ),
@@ -194,7 +232,7 @@ class _HistoryCard extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.inter(
-              fontSize: 14,
+              fontSize: isMobile ? 13 : 14,
               fontWeight: FontWeight.w500,
               color: _textDark,
               height: 1.5,
@@ -234,4 +272,3 @@ class _HistoryCard extends StatelessWidget {
     );
   }
 }
-

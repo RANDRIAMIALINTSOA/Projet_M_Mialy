@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/responsive.dart';
 
 const _primary = AppColors.sidebarTop;
 const _primaryLight = AppColors.sidebarBottom;
@@ -14,81 +15,40 @@ class AdminUsersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(left: 32, right: 32, top: 32, bottom: 32),
+      padding: context.pagePadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header section
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                flex: 2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Gestion des Utilisateurs',
-                      style: GoogleFonts.outfit(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: _textDark,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'Administrateur: 1,248 utilisateurs enregistrés\n15 nouveaux inscrits aujourd\'hui',
-                      style: GoogleFonts.inter(
-                        fontSize: 16,
-                        color: _textLight,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 20),
-              // Header actions
-              Expanded(
-                flex: 3,
-                child: Row(
-                  children: [
-                    Expanded(child: _buildActionCard(Icons.person_add_rounded, 'Inviter', true)),
-                    const SizedBox(width: 16),
-                    Expanded(child: _buildActionCard(Icons.file_upload_rounded, 'Importer CSV', false)),
-                    const SizedBox(width: 16),
-                    Expanded(child: _buildActionCard(Icons.filter_list_rounded, 'Filtres', false)),
-                  ],
-                ),
-              ),
+          ResponsivePageHeader(
+            title: 'Gestion des Utilisateurs',
+            subtitle: 'Administrateur: 1,248 utilisateurs enregistrés\n15 nouveaux inscrits aujourd\'hui',
+            actions: [
+              _buildActionCard(Icons.person_add_rounded, 'Inviter', true),
+              _buildActionCard(Icons.file_upload_rounded, 'Importer CSV', false),
+              _buildActionCard(Icons.filter_list_rounded, 'Filtres', false),
             ],
           ),
-          const SizedBox(height: 40),
-          
-          // User Stats Row
-          Row(
+          SizedBox(height: context.isMobile ? 24 : 40),
+          ResponsiveGrid(
+            mobileColumns: 1,
+            tabletColumns: 2,
+            desktopColumns: 4,
             children: [
-              Expanded(child: _UserStatCard(title: 'Total Utilisateurs', value: '1,248', change: '+12%', icon: Icons.people_rounded, color: Colors.blue)),
-              const SizedBox(width: 16),
-              Expanded(child: _UserStatCard(title: 'Actifs', value: '892', change: '+8%', icon: Icons.check_circle_rounded, color: Colors.green)),
-              const SizedBox(width: 16),
-              Expanded(child: _UserStatCard(title: 'En Attente', value: '312', change: '-5%', icon: Icons.hourglass_empty_rounded, color: Colors.teal)),
-              const SizedBox(width: 16),
-              Expanded(child: _UserStatCard(title: 'Suspendus', value: '44', change: '+2%', icon: Icons.block_rounded, color: Colors.red)),
+              _UserStatCard(title: 'Total Utilisateurs', value: '1,248', change: '+12%', icon: Icons.people_rounded, color: Colors.blue),
+              _UserStatCard(title: 'Actifs', value: '892', change: '+8%', icon: Icons.check_circle_rounded, color: Colors.green),
+              _UserStatCard(title: 'En Attente', value: '312', change: '-5%', icon: Icons.hourglass_empty_rounded, color: Colors.teal),
+              _UserStatCard(title: 'Suspendus', value: '44', change: '+2%', icon: Icons.block_rounded, color: Colors.red),
             ],
           ),
           const SizedBox(height: 24),
-          
-          // Main content grid
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildFiltersCard(),
+              _buildFiltersCard(context),
               const SizedBox(height: 20),
-              _buildSegmentsCard(),
+              _buildSegmentsCard(context),
               const SizedBox(height: 20),
-              // User Table
-              _buildUsersTableCard(),
+              _buildUsersTableCard(context),
             ],
           ),
         ],
@@ -153,7 +113,7 @@ class AdminUsersScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildFiltersCard() {
+  Widget _buildFiltersCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -164,43 +124,72 @@ class AdminUsersScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text('Filtres Rapides', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
-              const Spacer(),
-              SizedBox(
-                width: 300,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: TextField(
-                    decoration: InputDecoration(
-                      hintText: "Rechercher par nom, email...",
-                      hintStyle: GoogleFonts.inter(fontSize: 14, color: _textLight),
-                      prefixIcon: const Icon(Icons.search_rounded, color: _textLight),
-                      border: InputBorder.none,
+          context.isMobile
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('Filtres Rapides', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(16)),
+                      child: TextField(
+                        decoration: InputDecoration(
+                          hintText: "Rechercher par nom, email...",
+                          hintStyle: GoogleFonts.inter(fontSize: 14, color: _textLight),
+                          prefixIcon: const Icon(Icons.search_rounded, color: _textLight),
+                          border: InputBorder.none,
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    Text('Filtres Rapides', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
+                    const Spacer(),
+                    SizedBox(
+                      width: 300,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(16)),
+                        child: TextField(
+                          decoration: InputDecoration(
+                            hintText: "Rechercher par nom, email...",
+                            hintStyle: GoogleFonts.inter(fontSize: 14, color: _textLight),
+                            prefixIcon: const Icon(Icons.search_rounded, color: _textLight),
+                            border: InputBorder.none,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
           const SizedBox(height: 20),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: _FilterOption(label: 'Statut', options: ['Tous', 'Actifs', 'En attente', 'Suspendus'])),
-              const SizedBox(width: 16),
-              Expanded(child: _FilterOption(label: 'Rôle', options: ['Tous', 'Utilisateur', 'Admin', 'Modérateur'])),
-              const SizedBox(width: 16),
-              Expanded(child: _FilterOption(label: 'Date d\'inscription', options: ['Tous', 'Aujourd\'hui', 'Cette semaine', 'Ce mois'])),
-              const SizedBox(width: 16),
-              Expanded(child: _FilterOption(label: 'Certification', options: ['Tous', 'Certifiés', 'Non certifiés'])),
-            ],
-          ),
+          context.isMobile
+              ? Column(
+                  children: [
+                    _FilterOption(label: 'Statut', options: ['Tous', 'Actifs', 'En attente', 'Suspendus']),
+                    const SizedBox(height: 16),
+                    _FilterOption(label: 'Rôle', options: ['Tous', 'Utilisateur', 'Admin', 'Modérateur']),
+                    const SizedBox(height: 16),
+                    _FilterOption(label: 'Date d\'inscription', options: ['Tous', 'Aujourd\'hui', 'Cette semaine', 'Ce mois']),
+                    const SizedBox(height: 16),
+                    _FilterOption(label: 'Certification', options: ['Tous', 'Certifiés', 'Non certifiés']),
+                  ],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: _FilterOption(label: 'Statut', options: ['Tous', 'Actifs', 'En attente', 'Suspendus'])),
+                    const SizedBox(width: 16),
+                    Expanded(child: _FilterOption(label: 'Rôle', options: ['Tous', 'Utilisateur', 'Admin', 'Modérateur'])),
+                    const SizedBox(width: 16),
+                    Expanded(child: _FilterOption(label: 'Date d\'inscription', options: ['Tous', 'Aujourd\'hui', 'Cette semaine', 'Ce mois'])),
+                    const SizedBox(width: 16),
+                    Expanded(child: _FilterOption(label: 'Certification', options: ['Tous', 'Certifiés', 'Non certifiés'])),
+                  ],
+                ),
         ],
       ),
     );
@@ -232,7 +221,7 @@ class AdminUsersScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSegmentsCard() {
+  Widget _buildSegmentsCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -245,15 +234,15 @@ class AdminUsersScreen extends StatelessWidget {
         children: [
           Text('Segments Utilisateur', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
           const SizedBox(height: 20),
-          Row(
+          ResponsiveGrid(
+            mobileColumns: 1,
+            tabletColumns: 2,
+            desktopColumns: 4,
             children: [
-              Expanded(child: _SegmentItem(label: 'Nouveaux utilisateurs', count: 156, color: Colors.blue)),
-              const SizedBox(width: 16),
-              Expanded(child: _SegmentItem(label: 'Utilisateurs actifs', count: 892, color: Colors.green)),
-              const SizedBox(width: 16),
-              Expanded(child: _SegmentItem(label: 'Inactifs > 30 jours', count: 124, color: Colors.teal)),
-              const SizedBox(width: 16),
-              Expanded(child: _SegmentItem(label: 'À risque de départ', count: 76, color: Colors.red)),
+              _SegmentItem(label: 'Nouveaux utilisateurs', count: 156, color: Colors.blue),
+              _SegmentItem(label: 'Utilisateurs actifs', count: 892, color: Colors.green),
+              _SegmentItem(label: 'Inactifs > 30 jours', count: 124, color: Colors.teal),
+              _SegmentItem(label: 'À risque de départ', count: 76, color: Colors.red),
             ],
           ),
         ],
@@ -283,7 +272,73 @@ class AdminUsersScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildUsersTableCard() {
+  Widget _buildUsersTableCard(BuildContext context) {
+    final tableContent = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        context.isMobile
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Utilisateurs (1,248)', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _TableAction(icon: Icons.refresh_rounded, label: 'Actualiser'),
+                      _TableAction(icon: Icons.download_rounded, label: 'Exporter'),
+                    ],
+                  ),
+                ],
+              )
+            : Row(
+                children: [
+                  Expanded(
+                    child: Text('Utilisateurs (1,248)', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
+                  ),
+                  const SizedBox(width: 12),
+                  Row(
+                    children: [
+                      _TableAction(icon: Icons.refresh_rounded, label: 'Actualiser'),
+                      const SizedBox(width: 8),
+                      _TableAction(icon: Icons.download_rounded, label: 'Exporter'),
+                    ],
+                  ),
+                ],
+              ),
+        const SizedBox(height: 20),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(12)),
+          child: Row(
+            children: [
+              _TableHeader('Utilisateur', flex: 3),
+              _TableHeader('Email', flex: 3),
+              _TableHeader('Statut', flex: 2),
+              _TableHeader('Rôle', flex: 2),
+              _TableHeader('Inscription', flex: 2),
+              _TableHeader('Actions', flex: 2),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _UserTableRow(name: 'Marc Dupont', email: 'marc.dupont@email.com', status: 'Actif', statusColor: Colors.green, role: 'Utilisateur', joined: '15 Jan 2026'),
+        const SizedBox(height: 8),
+        _UserTableRow(name: 'Sophie Martin', email: 'sophie.m@email.com', status: 'Actif', statusColor: Colors.green, role: 'Admin', joined: '12 Jan 2026'),
+        const SizedBox(height: 8),
+        _UserTableRow(name: 'Jean Durand', email: 'jean.d@email.com', status: 'En attente', statusColor: Colors.teal, role: 'Utilisateur', joined: '10 Jan 2026'),
+        const SizedBox(height: 8),
+        _UserTableRow(name: 'Marie Leroy', email: 'marie.l@email.com', status: 'Actif', statusColor: Colors.green, role: 'Modérateur', joined: '08 Jan 2026'),
+        const SizedBox(height: 8),
+        _UserTableRow(name: 'Pierre Bernard', email: 'pierre.b@email.com', status: 'Suspendu', statusColor: Colors.red, role: 'Utilisateur', joined: '05 Jan 2026'),
+        const SizedBox(height: 8),
+        _UserTableRow(name: 'Claire Dubois', email: 'claire.d@email.com', status: 'Actif', statusColor: Colors.green, role: 'Utilisateur', joined: '03 Jan 2026'),
+        const SizedBox(height: 8),
+        _UserTableRow(name: 'Luc Moreau', email: 'luc.m@email.com', status: 'En attente', statusColor: Colors.teal, role: 'Utilisateur', joined: '01 Jan 2026'),
+      ],
+    );
+
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -291,57 +346,7 @@ class AdminUsersScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: Colors.grey.withOpacity(0.15)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text('Utilisateurs (1,248)', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
-              ),
-              const SizedBox(width: 12),
-              Row(
-                children: [
-                  _TableAction(icon: Icons.refresh_rounded, label: 'Actualiser'),
-                  const SizedBox(width: 8),
-                  _TableAction(icon: Icons.download_rounded, label: 'Exporter'),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          // Table header
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(12)),
-            child: Row(
-              children: [
-                _TableHeader('Utilisateur', flex: 3),
-                _TableHeader('Email', flex: 3),
-                _TableHeader('Statut', flex: 2),
-                _TableHeader('Rôle', flex: 2),
-                _TableHeader('Inscription', flex: 2),
-                _TableHeader('Actions', flex: 2),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          // Table rows
-          _UserTableRow(name: 'Marc Dupont', email: 'marc.dupont@email.com', status: 'Actif', statusColor: Colors.green, role: 'Utilisateur', joined: '15 Jan 2026'),
-          const SizedBox(height: 8),
-          _UserTableRow(name: 'Sophie Martin', email: 'sophie.m@email.com', status: 'Actif', statusColor: Colors.green, role: 'Admin', joined: '12 Jan 2026'),
-          const SizedBox(height: 8),
-          _UserTableRow(name: 'Jean Durand', email: 'jean.d@email.com', status: 'En attente', statusColor: Colors.teal, role: 'Utilisateur', joined: '10 Jan 2026'),
-          const SizedBox(height: 8),
-          _UserTableRow(name: 'Marie Leroy', email: 'marie.l@email.com', status: 'Actif', statusColor: Colors.green, role: 'Modérateur', joined: '08 Jan 2026'),
-          const SizedBox(height: 8),
-          _UserTableRow(name: 'Pierre Bernard', email: 'pierre.b@email.com', status: 'Suspendu', statusColor: Colors.red, role: 'Utilisateur', joined: '05 Jan 2026'),
-          const SizedBox(height: 8),
-          _UserTableRow(name: 'Claire Dubois', email: 'claire.d@email.com', status: 'Actif', statusColor: Colors.green, role: 'Utilisateur', joined: '03 Jan 2026'),
-          const SizedBox(height: 8),
-          _UserTableRow(name: 'Luc Moreau', email: 'luc.m@email.com', status: 'En attente', statusColor: Colors.teal, role: 'Utilisateur', joined: '01 Jan 2026'),
-        ],
-      ),
+      child: ResponsiveHorizontalScroll(child: tableContent),
     );
   }
 
