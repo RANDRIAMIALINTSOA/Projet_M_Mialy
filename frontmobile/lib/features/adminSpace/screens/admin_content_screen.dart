@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/responsive.dart';
 
 const _primary = AppColors.sidebarTop;
 const _primaryLight = AppColors.sidebarBottom;
@@ -14,14 +15,16 @@ class AdminContentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = context.isMobile;
+    
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(left: 32, right: 32, top: 32, bottom: 32),
+      padding: context.pagePadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header section
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          ResponsiveRowColumn(
+            columnCrossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 flex: 2,
@@ -31,7 +34,7 @@ class AdminContentScreen extends StatelessWidget {
                     Text(
                       'Gestion du Contenu Éducatif',
                       style: GoogleFonts.outfit(
-                        fontSize: 32,
+                        fontSize: isMobile ? 24 : 32,
                         fontWeight: FontWeight.bold,
                         color: _textDark,
                       ),
@@ -40,7 +43,7 @@ class AdminContentScreen extends StatelessWidget {
                     Text(
                       '6 modules actifs • 42 leçons • 18 quiz\nTaux de complétion moyen: 78%',
                       style: GoogleFonts.inter(
-                        fontSize: 16,
+                        fontSize: isMobile ? 13 : 16,
                         color: _textLight,
                         height: 1.5,
                       ),
@@ -48,56 +51,76 @@ class AdminContentScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 20),
+              SizedBox(width: isMobile ? 0 : 20),
               // Header actions
               Expanded(
                 flex: 3,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => context.push('/adminspace/content/create-module'),
-                        child: _buildActionCard(Icons.add_rounded, 'Créer Module', true)
+                child: isMobile
+                    ? Column(
+                        children: [
+                          InkWell(
+                            onTap: () => context.push('/adminspace/content/create-module'),
+                            child: _buildActionCard(Icons.add_rounded, 'Créer Module', true)
+                          ),
+                          const SizedBox(height: 12),
+                          InkWell(
+                            onTap: () => context.push('/adminspace/content/media'),
+                            child: _buildActionCard(Icons.video_library_rounded, 'Média', false)
+                          ),
+                          const SizedBox(height: 12),
+                          InkWell(
+                            onTap: () => context.push('/adminspace/content/quiz'),
+                            child: _buildActionCard(Icons.quiz_rounded, 'Quiz', false)
+                          ),
+                        ],
                       )
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => context.push('/adminspace/content/media'),
-                        child: _buildActionCard(Icons.video_library_rounded, 'Média', false)
-                      )
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => context.push('/adminspace/content/quiz'),
-                        child: _buildActionCard(Icons.quiz_rounded, 'Quiz', false)
-                      )
-                    ),
-                  ],
-                ),
+                    : Row(
+                        children: [
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => context.push('/adminspace/content/create-module'),
+                              child: _buildActionCard(Icons.add_rounded, 'Créer Module', true)
+                            )
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => context.push('/adminspace/content/media'),
+                              child: _buildActionCard(Icons.video_library_rounded, 'Média', false)
+                            )
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => context.push('/adminspace/content/quiz'),
+                              child: _buildActionCard(Icons.quiz_rounded, 'Quiz', false)
+                            )
+                          ),
+                        ],
+                      ),
               ),
             ],
           ),
-          const SizedBox(height: 40),
+          SizedBox(height: isMobile ? 24 : 40),
           
           // Content Stats Row
-          Row(
+          ResponsiveGrid(
+            mobileColumns: 2,
+            tabletColumns: 4,
+            desktopColumns: 4,
+            spacing: 16,
             children: [
-              Expanded(child: _ContentStatCard(title: 'Modules', value: '6', subtitle: '5 publiés', icon: Icons.library_books_rounded, color: _primary)),
-              const SizedBox(width: 16),
-              Expanded(child: _ContentStatCard(title: 'Leçons', value: '42', subtitle: '38 actives', icon: Icons.menu_book_rounded, color: Colors.blue)),
-              const SizedBox(width: 16),
-              Expanded(child: _ContentStatCard(title: 'Quiz', value: '18', subtitle: '15 actifs', icon: Icons.quiz_rounded, color: Colors.green)),
-              const SizedBox(width: 16),
-              Expanded(child: _ContentStatCard(title: 'Médias', value: '127', subtitle: '4.2 GB', icon: Icons.perm_media_rounded, color: Colors.teal)),
+              _ContentStatCard(title: 'Modules', value: '6', subtitle: '5 publiés', icon: Icons.library_books_rounded, color: _primary),
+              _ContentStatCard(title: 'Leçons', value: '42', subtitle: '38 actives', icon: Icons.menu_book_rounded, color: Colors.blue),
+              _ContentStatCard(title: 'Quiz', value: '18', subtitle: '15 actifs', icon: Icons.quiz_rounded, color: Colors.green),
+              _ContentStatCard(title: 'Médias', value: '127', subtitle: '4.2 GB', icon: Icons.perm_media_rounded, color: Colors.teal),
             ],
           ),
           const SizedBox(height: 24),
           
           // Main content grid
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          ResponsiveRowColumn(
+            columnCrossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Left Column (Categories & Drafts)
               Expanded(
@@ -105,17 +128,17 @@ class AdminContentScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     _buildCategoriesCard(),
-                    const SizedBox(height: 20),
+                    SizedBox(height: isMobile ? 16 : 20),
                     _buildDraftsCard(),
                   ],
                 ),
               ),
-              const SizedBox(width: 20),
+              SizedBox(width: isMobile ? 0 : 20),
               
               // Right Column (Modules Grid)
               Expanded(
                 flex: 7,
-                child: _buildModulesGridCard(),
+                child: _buildModulesGridCard(isMobile),
               ),
             ],
           ),
@@ -311,23 +334,24 @@ class AdminContentScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildModulesGridCard() {
+  Widget _buildModulesGridCard(bool isMobile) {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(isMobile ? 16 : 24),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(isMobile ? 16 : 24),
         border: Border.all(color: Colors.grey.withOpacity(0.15)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          ResponsiveRowColumn(
+            columnCrossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text('Modules Publiés', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
+                child: Text('Modules Publiés', style: GoogleFonts.outfit(fontSize: isMobile ? 16 : 18, fontWeight: FontWeight.bold, color: _textDark)),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: isMobile ? 0 : 12),
               Row(
                 children: [
                   _GridAction(icon: Icons.grid_view_rounded, label: 'Grille'),
@@ -337,14 +361,14 @@ class AdminContentScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: isMobile ? 16 : 20),
           GridView.count(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: 2,
+            crossAxisCount: isMobile ? 1 : 2,
             mainAxisSpacing: 16,
             crossAxisSpacing: 16,
-            childAspectRatio: 1.45,
+            childAspectRatio: isMobile ? 2.5 : 1.45,
             children: [
               _ModuleCard(
                 title: 'Cyber-Sécurité',

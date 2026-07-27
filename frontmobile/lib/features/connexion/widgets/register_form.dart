@@ -205,47 +205,72 @@ class _RegisterFormState extends State<RegisterForm> {
   Widget _mobile() {
     return Column(
       children: [
-        _mobileField(ctrl: _nameCtrl, hint: 'Nom complet',
-            icon: Icons.person_outline_rounded),
-        const SizedBox(height: 20),
-        _mobileField(ctrl: _emailCtrl, hint: 'Adresse Email',
-            icon: Icons.alternate_email_rounded),
-        const SizedBox(height: 20),
-        _mobileField(
-            ctrl: _passwordCtrl,
-            hint: 'Mot de passe',
-            icon: Icons.lock_outline_rounded,
-            isPassword: true,
-            obscure: _obscure,
-            onToggle: () => setState(() => _obscure = !_obscure)),
-        const SizedBox(height: 40),
         SizedBox(
           width: double.infinity,
-          child: CustomButton(text: "S'inscrire", onPressed: _register),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: _mobileField(ctrl: _nameCtrl, hint: 'Nom complet',
+                icon: Icons.person_outline_rounded),
+          ),
         ),
-        const SizedBox(height: 40),
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: _mobileField(ctrl: _emailCtrl, hint: 'Adresse Email',
+                icon: Icons.alternate_email_rounded),
+          ),
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: _mobileField(
+                ctrl: _passwordCtrl,
+                hint: 'Mot de passe',
+                icon: Icons.lock_outline_rounded,
+                isPassword: true,
+                obscure: _obscure,
+                onToggle: () => setState(() => _obscure = !_obscure)),
+          ),
+        ),
+        const SizedBox(height: 24),
+        SizedBox(
+          width: double.infinity,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: SizedBox(
+              height: 54,
+              child: CustomButton(text: "S'inscrire", onPressed: _register),
+            ),
+          ),
+        ),
+        const SizedBox(height: 32),
         Row(children: [
-          const Expanded(child: Divider()),
+          const Expanded(child: Divider(color: Color(0xFFE5E5E5), thickness: 1)),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text("ou s'inscrire avec",
                 style: GoogleFonts.poppins(
-                    color: AppColors.textLight, fontSize: 13)),
+                    color: AppColors.textLight, fontSize: 12)),
           ),
-          const Expanded(child: Divider()),
+          const Expanded(child: Divider(color: Color(0xFFE5E5E5), thickness: 1)),
         ]),
-        const SizedBox(height: 30),
+        const SizedBox(height: 24),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           _MobileSocialBtn(icon: Icons.g_mobiledata_rounded,
-              color: Colors.red, onTap: () {}),
+              color: const Color(0xFFDB4437), onTap: () {}),
           const SizedBox(width: 25),
           _MobileSocialBtn(icon: Icons.facebook_rounded,
-              color: Colors.blue[800]!, onTap: () {}),
+              color: const Color(0xFF1877F2), onTap: () {}),
         ]),
-        const SizedBox(height: 50),
+        const SizedBox(height: 32),
         GestureDetector(
           onTap: widget.onToggle,
           child: RichText(
+            textAlign: TextAlign.center,
             text: TextSpan(
               style: GoogleFonts.poppins(
                   color: AppColors.textLight, fontSize: 14),
@@ -255,7 +280,7 @@ class _RegisterFormState extends State<RegisterForm> {
                     text: "Se connecter",
                     style: GoogleFonts.poppins(
                         color: AppColors.accentPurple,
-                        fontWeight: FontWeight.bold)),
+                        fontWeight: FontWeight.w600)),
               ],
             ),
           ),

@@ -165,35 +165,34 @@ class ResponsivePageHeader extends StatelessWidget {
 
     if (actions == null || actions!.isEmpty) return titleWidget;
 
-    if (context.isMobile) {
+    final actionsGrid = ResponsiveGrid(
+      mobileColumns: 2,
+      tabletColumns: 2,
+      desktopColumns: actions!.length.clamp(2, 4),
+      spacing: 12,
+      runSpacing: 12,
+      children: actions!,
+    );
+
+    if (context.isMobile || context.isTablet) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           titleWidget,
-          const SizedBox(height: 20),
-          ...actions!,
+          SizedBox(height: context.isMobile ? 16 : 20),
+          actionsGrid,
         ],
       );
     }
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(flex: 2, child: titleWidget),
-        const SizedBox(width: 20),
-        Expanded(flex: 3, child: Row(children: _spacedActions(actions!, 16))),
+        titleWidget,
+        const SizedBox(height: 24),
+        actionsGrid,
       ],
     );
-  }
-
-  List<Widget> _spacedActions(List<Widget> items, double gap) {
-    if (items.isEmpty) return items;
-    final result = <Widget>[Expanded(child: items.first)];
-    for (var i = 1; i < items.length; i++) {
-      result.add(SizedBox(width: gap));
-      result.add(Expanded(child: items[i]));
-    }
-    return result;
   }
 }
 

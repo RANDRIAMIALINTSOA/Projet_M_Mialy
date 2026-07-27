@@ -192,106 +192,100 @@ class _UserMainScreenState extends State<UserMainScreen> {
 
   Widget _buildTopBar() {
     final isDesktop = context.isDesktop;
+    final isMobile = context.isMobile;
     final bool inSubPage = widget.currentPath.startsWith('/userspace/education/') &&
         widget.currentPath != '/userspace/education';
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: isDesktop ? 32 : 16, vertical: 20),
+      padding: EdgeInsets.symmetric(horizontal: isDesktop ? 32 : 16, vertical: isMobile ? 12 : 20),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(
-            child: inSubPage
-                ? InkWell(
-                    onTap: () {
-                      if (context.canPop()) {
-                        context.pop();
-                      } else {
-                        context.go('/userspace/education');
-                      }
-                    },
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.grey.withOpacity(0.2)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.arrow_back_rounded, size: 16, color: _textDark),
-                          const SizedBox(width: 8),
-                          Text('Retour', style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: _textDark)),
-                        ],
-                      ),
-                    ),
-                  )
-                : isDesktop
-                    ? Container(
-                        height: 45,
-                        constraints: const BoxConstraints(maxWidth: 400),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(25),
-                          border: Border.all(color: Colors.grey.withOpacity(0.2)),
-                        ),
-                        child: TextField(
-                          decoration: InputDecoration(
-                            hintText: 'Recherche ...',
-                            hintStyle: GoogleFonts.inter(color: _textLight, fontSize: 14),
-                            prefixIcon: Icon(Icons.search_rounded, color: _textLight, size: 20),
-                            border: InputBorder.none,
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                          ),
-                        ),
-                      )
-                    : _buildIconButton(Icons.search_rounded),
-          ),
-          if (isDesktop) const SizedBox(width: 20) else const Spacer(),
-          Row(
-            children: [
-              _buildIconButton(Icons.notifications_none_rounded),
-              if (isDesktop) ...[
-                const SizedBox(width: 12),
-                _buildIconButton(Icons.settings_outlined),
-                const SizedBox(width: 16),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.grey.withOpacity(0.2)),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.file_download_outlined, size: 18, color: _textDark),
-                      const SizedBox(width: 8),
-                      Text('Export Data', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: _textDark)),
-                    ],
-                  ),
+          if (inSubPage)
+            InkWell(
+              onTap: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go('/userspace/education');
+                }
+              },
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.grey.withOpacity(0.2)),
                 ),
-              ],
-              const SizedBox(width: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                decoration: BoxDecoration(color: _primary, borderRadius: BorderRadius.circular(25)),
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const CircleAvatar(
-                      radius: 16,
-                      backgroundImage: NetworkImage('https://api.dicebear.com/7.x/avataaars/png?seed=SocialWise'),
-                    ),
-                    if (isDesktop) ...[
-                      const SizedBox(width: 10),
-                      Text('Futur Expert', style: GoogleFonts.inter(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-                      const SizedBox(width: 10),
-                    ],
+                    const Icon(Icons.arrow_back_rounded, size: 16, color: _textDark),
+                    const SizedBox(width: 6),
+                    Text('Retour', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: _textDark)),
                   ],
                 ),
               ),
-            ],
+            )
+          else
+            Expanded(
+              child: Container(
+                height: 44,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: Colors.grey.withOpacity(0.2)),
+                ),
+                child: TextField(
+                  decoration: InputDecoration(
+                    hintText: isMobile ? 'Rechercher...' : 'Recherche ...',
+                    hintStyle: GoogleFonts.inter(color: _textLight, fontSize: isMobile ? 13 : 14),
+                    prefixIcon: Icon(Icons.search_rounded, color: _textLight, size: 20),
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 20, vertical: 12),
+                  ),
+                ),
+              ),
+            ),
+          if (!inSubPage) const SizedBox(width: 10),
+          _buildIconButton(Icons.notifications_none_rounded),
+          if (isDesktop) ...[
+            const SizedBox(width: 12),
+            _buildIconButton(Icons.settings_outlined),
+            const SizedBox(width: 16),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.grey.withOpacity(0.2)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.file_download_outlined, size: 18, color: _textDark),
+                  const SizedBox(width: 8),
+                  Text('Export Data', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: _textDark)),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(width: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            decoration: BoxDecoration(color: _primary, borderRadius: BorderRadius.circular(25)),
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  radius: 16,
+                  backgroundImage: NetworkImage('https://api.dicebear.com/7.x/avataaars/png?seed=SocialWise'),
+                ),
+                if (isDesktop) ...[
+                  const SizedBox(width: 10),
+                  Text('Futur Expert', style: GoogleFonts.inter(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+                  const SizedBox(width: 10),
+                ],
+              ],
+            ),
           ),
         ],
       ),

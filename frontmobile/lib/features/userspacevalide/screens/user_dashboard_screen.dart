@@ -24,23 +24,25 @@ class UserDashboardScreen extends StatelessWidget {
             subtitle:
                 'Bienvenue dans votre espace sécurisé.\nCréez, analysez et protégez votre contenu en toute confiance.',
             actions: [
-              _buildHeaderCard(Icons.add_moderator_rounded, 'Nouvelle Analyse', true),
-              _buildHeaderCard(Icons.security_rounded, 'Coffre-Fort', false),
-              _buildHeaderCard(Icons.history_rounded, 'Historique', false),
-              _buildHeaderCard(Icons.notifications_rounded, 'Notifications', false),
+              _buildQuickAction(context, Icons.add_moderator_rounded, 'Analyse', 'Nouvelle analyse', isPrimary: true),
+              _buildQuickAction(context, Icons.security_rounded, 'Coffre', 'Preuves sécurisées'),
+              _buildQuickAction(context, Icons.history_rounded, 'Historique', 'Activité récente'),
+              _buildQuickAction(context, Icons.notifications_rounded, 'Alertes', 'Notifications'),
             ],
           ),
-          SizedBox(height: context.isMobile ? 24 : 40),
-          ResponsiveColumns(
+          SizedBox(height: context.sectionSpacing),
+          if (context.isMobile)
+            _buildMobileLayout(context)
+          else
+            ResponsiveColumns(
             columns: [
               Column(
                 children: [
-                  _buildQuickActionsCard(),
-                  const SizedBox(height: 20),
                   _buildStatsCard(context),
+                  const SizedBox(height: 20),
+                  _buildRecentActivityCard(),
                 ],
               ),
-              _buildRecentActivityCard(),
               _buildAIAssistantCard(context),
             ],
           ),
@@ -49,43 +51,78 @@ class UserDashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeaderCard(IconData icon, String label, bool isPrimary) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isPrimary ? _primary : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.withOpacity(0.2)),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: isPrimary ? Colors.white : _primary, size: 24),
-          const SizedBox(height: 8),
-          Text(label, textAlign: TextAlign.center, style: GoogleFonts.inter(fontSize: 12, color: isPrimary ? Colors.white : _textDark, fontWeight: FontWeight.w600)),
-        ],
-      ),
+  Widget _buildMobileLayout(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _buildStatsCard(context)),
+            const SizedBox(width: 12),
+            Expanded(child: _buildAIAssistantCard(context)),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _buildRecentActivityCard(),
+      ],
     );
   }
 
-  Widget _buildQuickActionsCard() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: _cardColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey.withOpacity(0.1)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Actions Rapides', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
-          const SizedBox(height: 20),
-          _QuickActionRow(icon: Icons.add_moderator_rounded, label: 'Nouvelle Analyse', color: _primary, onTap: () {}),
-          const SizedBox(height: 12),
-          _QuickActionRow(icon: Icons.security_rounded, label: 'Coffre-Fort', color: Colors.blue, onTap: () {}),
-          const SizedBox(height: 12),
-          _QuickActionRow(icon: Icons.history_rounded, label: 'Historique', color: Colors.teal, onTap: () {}),
-        ],
+  Widget _buildQuickAction(
+    BuildContext context,
+    IconData icon,
+    String title,
+    String subtitle, {
+    bool isPrimary = false,
+  }) {
+    final isMobile = context.isMobile;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {},
+        borderRadius: BorderRadius.circular(context.cardRadius),
+        child: Ink(
+          padding: EdgeInsets.all(isMobile ? 12 : 16),
+          decoration: BoxDecoration(
+            gradient: isPrimary
+                ? const LinearGradient(colors: [_primary, AppColors.sidebarBottom], begin: Alignment.topLeft, end: Alignment.bottomRight)
+                : null,
+            color: isPrimary ? null : Colors.white,
+            borderRadius: BorderRadius.circular(context.cardRadius),
+            border: isPrimary ? null : Border.all(color: Colors.grey.withOpacity(0.12)),
+            boxShadow: [
+              BoxShadow(
+                color: (isPrimary ? _primary : Colors.black).withOpacity(isPrimary ? 0.18 : 0.04),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(isMobile ? 8 : 10),
+                decoration: BoxDecoration(
+                  color: isPrimary ? Colors.white.withOpacity(0.2) : _primary.withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: isPrimary ? Colors.white : _primary, size: isMobile ? 18 : 22),
+              ),
+              SizedBox(width: isMobile ? 10 : 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.outfit(fontSize: isMobile ? 13 : 14, fontWeight: FontWeight.bold, color: isPrimary ? Colors.white : _textDark)),
+                    Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.inter(fontSize: isMobile ? 10 : 11, color: isPrimary ? Colors.white70 : _textLight)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -209,39 +246,6 @@ class UserDashboardScreen extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _QuickActionRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _QuickActionRow({required this.icon, required this.label, required this.color, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: color.withOpacity(0.08), borderRadius: BorderRadius.circular(12)),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(8)),
-              child: Icon(icon, color: _cardColor, size: 18),
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: Text(label, style: GoogleFonts.inter(fontWeight: FontWeight.w600, color: _textDark))),
-            Icon(Icons.chevron_right_rounded, color: color, size: 20),
-          ],
-        ),
       ),
     );
   }

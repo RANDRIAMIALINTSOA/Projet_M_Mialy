@@ -24,41 +24,44 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 600;
+    final isTablet = screenWidth < 900;
+    
     return SingleChildScrollView(
-      padding: context.pagePadding,
+      padding: EdgeInsets.only(left: isMobile ? 20 : 32, right: isMobile ? 20 : 32, top: isMobile ? 20 : 32, bottom: isMobile ? 20 : 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildHeader(context),
-          SizedBox(height: context.isMobile ? 24 : 40),
-          _buildProfileCard(context),
-          SizedBox(height: context.isMobile ? 24 : 40),
-          _buildSettingsSection(context),
+          _buildHeader(context, isMobile),
+          SizedBox(height: isMobile ? 24 : 40),
+          _buildProfileCard(context, isMobile, isTablet),
+          SizedBox(height: isMobile ? 24 : 40),
+          _buildSettingsSection(context, isMobile),
         ],
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, bool isMobile) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Mon Profil',
-            style: GoogleFonts.outfit(fontSize: context.titleFontSize, fontWeight: FontWeight.bold, color: _textDark)),
+            style: GoogleFonts.outfit(fontSize: isMobile ? 24 : 32, fontWeight: FontWeight.bold, color: _textDark)),
         const SizedBox(height: 10),
         Text('Gérez vos informations personnelles et vos préférences.',
-            style: GoogleFonts.inter(fontSize: context.subtitleFontSize, color: _textLight, height: 1.6)),
+            style: GoogleFonts.inter(fontSize: isMobile ? 14 : 16, color: _textLight, height: 1.6)),
       ],
     );
   }
 
-  Widget _buildProfileCard(BuildContext context) {
-    final isMobile = context.isMobile;
+  Widget _buildProfileCard(BuildContext context, bool isMobile, bool isTablet) {
     return Container(
-      padding: context.cardPadding,
+      padding: EdgeInsets.all(isMobile ? 20 : 24),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(context.cardRadius),
+        borderRadius: BorderRadius.circular(isMobile ? 16 : 20),
         border: Border.all(color: _primary.withOpacity(0.2)),
         boxShadow: [
           BoxShadow(color: _primary.withOpacity(0.1), blurRadius: 20, offset: const Offset(0, 8)),
@@ -159,19 +162,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildSettingsSection(BuildContext context) {
+  Widget _buildSettingsSection(BuildContext context, bool isMobile) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Paramètres',
-            style: GoogleFonts.outfit(fontSize: context.isMobile ? 18 : 24, fontWeight: FontWeight.bold, color: _textDark)),
+            style: GoogleFonts.outfit(fontSize: isMobile ? 18 : 24, fontWeight: FontWeight.bold, color: _textDark)),
         const SizedBox(height: 16),
-        _buildSettingsCard(),
+        _buildSettingsCard(isMobile),
       ],
     );
   }
 
-  Widget _buildSettingsCard() {
+  Widget _buildSettingsCard(bool isMobile) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -192,6 +195,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onChanged: (value) => setState(() => _notificationsEnabled = value),
               activeColor: _primary,
             ),
+            isMobile: isMobile,
           ),
           _Divider(),
           _SettingTile(
@@ -203,6 +207,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onChanged: (value) => setState(() => _emailUpdates = value),
               activeColor: _primary,
             ),
+            isMobile: isMobile,
           ),
           _Divider(),
           _SettingTile(
@@ -214,6 +219,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onChanged: (value) => setState(() => _darkMode = value),
               activeColor: _primary,
             ),
+            isMobile: isMobile,
           ),
           _Divider(),
           _SettingTile(
@@ -222,6 +228,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             subtitle: 'Français',
             trailing: const Icon(Icons.chevron_right_rounded, color: _textLight),
             onTap: () {},
+            isMobile: isMobile,
           ),
           _Divider(),
           _SettingTile(
@@ -230,6 +237,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             subtitle: 'Mot de passe et authentification',
             trailing: const Icon(Icons.chevron_right_rounded, color: _textLight),
             onTap: () {},
+            isMobile: isMobile,
           ),
           _Divider(),
           _SettingTile(
@@ -238,7 +246,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             subtitle: 'FAQ et contact',
             trailing: const Icon(Icons.chevron_right_rounded, color: _textLight),
             onTap: () {},
+            isMobile: isMobile,
           ),
+          _Divider(),
+          _LogoutTile(isMobile: isMobile),
         ],
       ),
     );
@@ -273,6 +284,7 @@ class _SettingTile extends StatelessWidget {
   final String subtitle;
   final Widget? trailing;
   final VoidCallback? onTap;
+  final bool isMobile;
 
   const _SettingTile({
     required this.icon,
@@ -280,11 +292,11 @@ class _SettingTile extends StatelessWidget {
     required this.subtitle,
     this.trailing,
     this.onTap,
+    required this.isMobile,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = context.isMobile;
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -324,6 +336,48 @@ class _Divider extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Divider(color: Colors.grey.withOpacity(0.1), height: 1),
+    );
+  }
+}
+
+class _LogoutTile extends StatelessWidget {
+  final bool isMobile;
+
+  const _LogoutTile({required this.isMobile});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        context.go('/login');
+      },
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24, vertical: isMobile ? 14 : 20),
+        child: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(isMobile ? 10 : 12),
+              decoration: BoxDecoration(
+                color: Colors.red.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(Icons.logout_rounded, color: Colors.red, size: isMobile ? 20 : 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Déconnexion', style: GoogleFonts.outfit(fontSize: isMobile ? 14 : 15, fontWeight: FontWeight.w600, color: Colors.red)),
+                  const SizedBox(height: 3),
+                  Text('Se déconnecter de votre compte', style: GoogleFonts.inter(fontSize: isMobile ? 12 : 13, color: _textLight)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: _textLight),
+          ],
+        ),
+      ),
     );
   }
 }

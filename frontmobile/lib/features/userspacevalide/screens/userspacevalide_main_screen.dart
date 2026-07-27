@@ -32,6 +32,7 @@ class _UserspacevalideMainScreenState extends State<UserspacevalideMainScreen> {
     _NavItem(icon: Icons.folder_rounded, label: 'Coffre', shortLabel: 'Coffre'),
     _NavItem(icon: Icons.history_rounded, label: 'Historique', shortLabel: 'Hist.'),
     _NavItem(icon: Icons.notifications_rounded, label: 'Notifications', shortLabel: 'Notif.'),
+    _NavItem(icon: Icons.person_rounded, label: 'Profil', shortLabel: 'Profil'),
   ];
 
   int get _currentIndex {
@@ -40,6 +41,7 @@ class _UserspacevalideMainScreenState extends State<UserspacevalideMainScreen> {
     if (widget.currentPath.startsWith('/userspacevalide/coffre')) return 3;
     if (widget.currentPath.startsWith('/userspacevalide/historique')) return 4;
     if (widget.currentPath.startsWith('/userspacevalide/notification')) return 5;
+    if (widget.currentPath.startsWith('/userspacevalide/profil')) return 6;
     return 0;
   }
 
@@ -50,6 +52,7 @@ class _UserspacevalideMainScreenState extends State<UserspacevalideMainScreen> {
     if (index == 3) context.go('/userspacevalide/coffre');
     if (index == 4) context.go('/userspacevalide/historique');
     if (index == 5) context.go('/userspacevalide/notification');
+    if (index == 6) context.go('/userspacevalide/profil');
   }
 
   @override
@@ -224,7 +227,7 @@ class _UserspacevalideMainScreenState extends State<UserspacevalideMainScreen> {
           if (isDesktop) const SizedBox(width: 20) else const Spacer(),
           Row(
             children: [
-              _buildIconButton(Icons.notifications_none_rounded),
+              _buildIconButton(Icons.notifications_none_rounded, onTap: () => context.go('/userspacevalide/notification')),
               if (isDesktop) ...[
                 const SizedBox(width: 12),
                 _buildIconButton(Icons.settings_outlined),
@@ -246,21 +249,25 @@ class _UserspacevalideMainScreenState extends State<UserspacevalideMainScreen> {
                 ),
               ],
               const SizedBox(width: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                decoration: BoxDecoration(color: _primary, borderRadius: BorderRadius.circular(25)),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      radius: 16,
-                      backgroundImage: NetworkImage('https://api.dicebear.com/7.x/avataaars/png?seed=Validated'),
-                    ),
-                    if (isDesktop) ...[
-                      const SizedBox(width: 10),
-                      Text('Utilisateur Validé', style: GoogleFonts.inter(color: _cardColor, fontSize: 13, fontWeight: FontWeight.w600)),
-                      const SizedBox(width: 10),
+              InkWell(
+                onTap: () => context.go('/userspacevalide/profil'),
+                borderRadius: BorderRadius.circular(25),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                  decoration: BoxDecoration(color: _primary, borderRadius: BorderRadius.circular(25)),
+                  child: Row(
+                    children: [
+                      const CircleAvatar(
+                        radius: 16,
+                        backgroundImage: NetworkImage('https://api.dicebear.com/7.x/avataaars/png?seed=Validated'),
+                      ),
+                      if (isDesktop) ...[
+                        const SizedBox(width: 10),
+                        Text('Utilisateur Validé', style: GoogleFonts.inter(color: _cardColor, fontSize: 13, fontWeight: FontWeight.w600)),
+                        const SizedBox(width: 10),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ],
@@ -270,23 +277,31 @@ class _UserspacevalideMainScreenState extends State<UserspacevalideMainScreen> {
     );
   }
 
-  Widget _buildIconButton(IconData icon) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: _cardColor,
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.grey.withOpacity(0.2)),
+  Widget _buildIconButton(IconData icon, {VoidCallback? onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: _cardColor,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.grey.withOpacity(0.2)),
+        ),
+        child: Icon(icon, color: _textDark, size: 20),
       ),
-      child: Icon(icon, color: _textDark, size: 20),
     );
   }
 
   Widget _buildBottomNav() {
     final isMobile = context.isMobile;
+    // Exclude notification and profil from mobile bottom nav
+    final mobileNavItems = _navItems.sublist(0, 5);
     return BottomNavigationBar(
-      currentIndex: _currentIndex,
-      onTap: _onNavTap,
+      currentIndex: _currentIndex > 4 ? 0 : _currentIndex,
+      onTap: (index) {
+        if (index <= 4) _onNavTap(index);
+      },
       type: BottomNavigationBarType.fixed,
       selectedItemColor: _primary,
       unselectedItemColor: _textLight,
@@ -294,7 +309,7 @@ class _UserspacevalideMainScreenState extends State<UserspacevalideMainScreen> {
       unselectedFontSize: isMobile ? 10 : 11,
       iconSize: isMobile ? 20 : 22,
       elevation: 8,
-      items: _navItems.map((item) => BottomNavigationBarItem(
+      items: mobileNavItems.map((item) => BottomNavigationBarItem(
         icon: Padding(
           padding: const EdgeInsets.only(bottom: 4),
           child: Icon(item.icon),

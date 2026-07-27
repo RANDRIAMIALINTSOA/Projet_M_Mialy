@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/responsive.dart';
 
 const _primary = AppColors.sidebarTop;
 const _primaryLight = AppColors.sidebarBottom;
@@ -13,14 +14,17 @@ class AdminProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = context.isMobile;
+    final isTablet = context.isTablet;
+    
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(left: 32, right: 32, top: 32, bottom: 32),
+      padding: context.pagePadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header section
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          ResponsiveRowColumn(
+            columnCrossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 flex: 2,
@@ -30,7 +34,7 @@ class AdminProfileScreen extends StatelessWidget {
                     Text(
                       'Paramètres Administrateur',
                       style: GoogleFonts.outfit(
-                        fontSize: 32,
+                        fontSize: isMobile ? 24 : 32,
                         fontWeight: FontWeight.bold,
                         color: _textDark,
                       ),
@@ -39,7 +43,7 @@ class AdminProfileScreen extends StatelessWidget {
                     Text(
                       'Gérez votre compte et les paramètres système.\nDernière connexion: Il y a 2 heures depuis Paris',
                       style: GoogleFonts.inter(
-                        fontSize: 16,
+                        fontSize: isMobile ? 13 : 16,
                         color: _textLight,
                         height: 1.5,
                       ),
@@ -47,40 +51,50 @@ class AdminProfileScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 20),
+              SizedBox(width: isMobile ? 0 : 20),
               // Header actions
               Expanded(
                 flex: 3,
-                child: Row(
-                  children: [
-                    Expanded(child: _buildActionCard(Icons.save_rounded, 'Sauvegarder', true)),
-                    const SizedBox(width: 16),
-                    Expanded(child: _buildActionCard(Icons.refresh_rounded, 'Réinitialiser', false)),
-                    const SizedBox(width: 16),
-                    Expanded(child: _buildActionCard(Icons.help_outline_rounded, 'Documentation', false)),
-                  ],
-                ),
+                child: isMobile
+                    ? Column(
+                        children: [
+                          _buildActionCard(Icons.save_rounded, 'Sauvegarder', true),
+                          const SizedBox(height: 12),
+                          _buildActionCard(Icons.refresh_rounded, 'Réinitialiser', false),
+                          const SizedBox(height: 12),
+                          _buildActionCard(Icons.help_outline_rounded, 'Documentation', false),
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          Expanded(child: _buildActionCard(Icons.save_rounded, 'Sauvegarder', true)),
+                          const SizedBox(width: 16),
+                          Expanded(child: _buildActionCard(Icons.refresh_rounded, 'Réinitialiser', false)),
+                          const SizedBox(width: 16),
+                          Expanded(child: _buildActionCard(Icons.help_outline_rounded, 'Documentation', false)),
+                        ],
+                      ),
               ),
             ],
           ),
-          const SizedBox(height: 40),
+          SizedBox(height: isMobile ? 24 : 40),
           
           // Main content grid
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          ResponsiveRowColumn(
+            columnCrossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Left Column (Profile & Security)
               Expanded(
                 flex: 4,
                 child: Column(
                   children: [
-                    _buildProfileCard(),
-                    const SizedBox(height: 20),
+                    _buildProfileCard(isMobile),
+                    SizedBox(height: isMobile ? 16 : 20),
                     _buildSecurityCard(),
                   ],
                 ),
               ),
-              const SizedBox(width: 20),
+              SizedBox(width: isMobile ? 0 : 20),
               
               // Right Column (System Settings & Audit)
               Expanded(
@@ -88,7 +102,7 @@ class AdminProfileScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     _buildSystemConfigCard(),
-                    const SizedBox(height: 20),
+                    SizedBox(height: isMobile ? 16 : 20),
                     _buildAuditLogCard(),
                   ],
                 ),
@@ -122,12 +136,12 @@ class AdminProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProfileCard() {
+  Widget _buildProfileCard(bool isMobile) {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(isMobile ? 16 : 24),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(isMobile ? 16 : 24),
         border: Border.all(color: Colors.grey.withOpacity(0.15)),
       ),
       child: Column(
@@ -136,7 +150,7 @@ class AdminProfileScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Profil Administrateur', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
+              Text('Profil Administrateur', style: GoogleFonts.outfit(fontSize: isMobile ? 16 : 18, fontWeight: FontWeight.bold, color: _textDark)),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(color: Colors.green.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
@@ -144,8 +158,9 @@ class AdminProfileScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          Row(
+          SizedBox(height: isMobile ? 16 : 20),
+          ResponsiveRowColumn(
+            columnCrossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Stack(
                 children: [
@@ -155,10 +170,10 @@ class AdminProfileScreen extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(color: _primary, width: 3),
                     ),
-                    child: const CircleAvatar(
-                      radius: 45,
+                    child: CircleAvatar(
+                      radius: isMobile ? 35 : 45,
                       backgroundColor: _primary,
-                      child: Icon(Icons.admin_panel_settings_rounded, size: 45, color: Colors.white),
+                      child: Icon(Icons.admin_panel_settings_rounded, size: isMobile ? 35 : 45, color: Colors.white),
                     ),
                   ),
                   Positioned(
@@ -172,29 +187,33 @@ class AdminProfileScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(width: 20),
+              SizedBox(width: isMobile ? 0 : 20, height: isMobile ? 16 : 0),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       "Administrateur Principal",
-                      style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark),
+                      style: GoogleFonts.outfit(fontSize: isMobile ? 16 : 18, fontWeight: FontWeight.bold, color: _textDark),
+                      textAlign: isMobile ? TextAlign.center : TextAlign.left,
                     ),
                     const SizedBox(height: 6),
                     Text(
                       "admin@socialwise.com",
-                      style: GoogleFonts.inter(fontSize: 13, color: _textLight),
+                      style: GoogleFonts.inter(fontSize: isMobile ? 12 : 13, color: _textLight),
+                      textAlign: isMobile ? TextAlign.center : TextAlign.left,
                     ),
                     const SizedBox(height: 6),
-                    Row(
+                    Wrap(
+                      alignment: isMobile ? WrapAlignment.center : WrapAlignment.start,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(color: _primary.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
                           child: Text("Super Admin", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600, color: _primary)),
                         ),
-                        const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(color: Colors.blue.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
@@ -207,7 +226,7 @@ class AdminProfileScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: isMobile ? 16 : 24),
           _ProfileField(label: 'Nom complet', value: 'Administrateur SocialWise', icon: Icons.person_rounded),
           const SizedBox(height: 12),
           _ProfileField(label: 'Email', value: 'admin@socialwise.com', icon: Icons.email_rounded),

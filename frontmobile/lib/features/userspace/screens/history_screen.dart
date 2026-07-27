@@ -101,18 +101,51 @@ class _HistoryScreenState extends State<HistoryScreen> {
       0, (sum, a) => sum + (a.duration ?? 0),
     );
 
-    if (context.isMobile) {
-      return Column(
-        children: [
-          _StatCard(icon: Icons.school_rounded, label: 'Cours complétés', value: '$totalLessons', color: _primary),
-          const SizedBox(height: 16),
-          _StatCard(icon: Icons.quiz_rounded, label: 'Quiz réussis', value: '$passedQuizzes/$totalQuizzes', color: const Color(0xFF00C853)),
-          const SizedBox(height: 16),
-          _StatCard(icon: Icons.access_time_rounded, label: 'Temps d\'étude', value: '${totalDuration}min', color: const Color(0xFF2196F3)),
-        ],
+    final screenWidth = MediaQuery.of(context).size.width;
+    
+    // Mobile & Tablet: horizontal scroll
+    if (screenWidth < 900) {
+      return SizedBox(
+        height: 140,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          children: [
+            SizedBox(
+              width: 280,
+              child: _StatCard(
+                icon: Icons.school_rounded,
+                label: 'Cours complétés',
+                value: '$totalLessons',
+                color: _primary,
+              ),
+            ),
+            const SizedBox(width: 16),
+            SizedBox(
+              width: 280,
+              child: _StatCard(
+                icon: Icons.quiz_rounded,
+                label: 'Quiz réussis',
+                value: '$passedQuizzes/$totalQuizzes',
+                color: const Color(0xFF00C853),
+              ),
+            ),
+            const SizedBox(width: 16),
+            SizedBox(
+              width: 280,
+              child: _StatCard(
+                icon: Icons.access_time_rounded,
+                label: 'Temps d\'étude',
+                value: '${totalDuration}min',
+                color: const Color(0xFF2196F3),
+              ),
+            ),
+          ],
+        ),
       );
     }
 
+    // Desktop: 3 columns fixed
     return Row(
       children: [
         Expanded(
@@ -146,15 +179,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Widget _buildActivityTimeline(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 600;
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Activités récentes',
-            style: GoogleFonts.outfit(fontSize: context.isMobile ? 20 : 24, fontWeight: FontWeight.bold, color: _textDark)),
+            style: GoogleFonts.outfit(fontSize: isMobile ? 20 : 24, fontWeight: FontWeight.bold, color: _textDark)),
         const SizedBox(height: 24),
         ...List.generate(_activities.length, (index) {
           final activity = _activities[index];
-          return _ActivityTile(activity: activity, showLine: index < _activities.length - 1);
+          return _ActivityTile(activity: activity, showLine: index < _activities.length - 1, isMobile: isMobile);
         }),
       ],
     );
@@ -211,12 +247,12 @@ class _StatCard extends StatelessWidget {
 class _ActivityTile extends StatelessWidget {
   final LearningActivity activity;
   final bool showLine;
+  final bool isMobile;
 
-  const _ActivityTile({required this.activity, required this.showLine});
+  const _ActivityTile({required this.activity, required this.showLine, required this.isMobile});
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = context.isMobile;
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Row(

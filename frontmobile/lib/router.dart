@@ -22,6 +22,7 @@ import 'features/userspacevalide/screens/coffre/add_proof_screen.dart';
 import 'features/userspacevalide/screens/historique/user_history_screen.dart';
 import 'features/userspacevalide/screens/notification/notification_screen.dart';
 import 'features/userspacevalide/screens/analyseai/user_analyse_ai_screen.dart';
+import 'features/userspacevalide/screens/profil/profile_screen.dart';
 import 'features/adminSpace/screens/admin_main_screen.dart';
 import 'features/adminSpace/screens/admin_dashboard_screen.dart';
 import 'features/adminSpace/screens/admin_users_screen.dart';
@@ -187,6 +188,13 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const UserspacevalideMainScreen(
         child: ValidNotificationScreen(),
         currentPath: '/userspacevalide/notification',
+      ),
+    ),
+    GoRoute(
+      path: '/userspacevalide/profil',
+      builder: (context, state) => const UserspacevalideMainScreen(
+        child: ValidatedProfileScreen(),
+        currentPath: '/userspacevalide/profil',
       ),
     ),
     // Adminspace routes

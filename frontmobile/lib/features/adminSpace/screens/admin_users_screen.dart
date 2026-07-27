@@ -14,6 +14,8 @@ class AdminUsersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = context.isMobile;
+    
     return SingleChildScrollView(
       padding: context.pagePadding,
       child: Column(
@@ -28,7 +30,7 @@ class AdminUsersScreen extends StatelessWidget {
               _buildActionCard(Icons.filter_list_rounded, 'Filtres', false),
             ],
           ),
-          SizedBox(height: context.isMobile ? 24 : 40),
+          SizedBox(height: isMobile ? 24 : 40),
           ResponsiveGrid(
             mobileColumns: 1,
             tabletColumns: 2,
