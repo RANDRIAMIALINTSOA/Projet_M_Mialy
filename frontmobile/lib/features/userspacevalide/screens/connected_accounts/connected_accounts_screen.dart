@@ -19,32 +19,21 @@ class ConnectedAccountsScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ResponsivePageHeader(
-          //   title: 'Comptes connectés',
-          //   subtitle:
-          //       'Connectez vos réseaux sociaux afin de publier directement depuis vos comptes après validation par l\'IA.',
-          //   actions: [
-          //     _buildActionButton(
-          //       context,
-          //       icon: Icons.refresh_rounded,
-          //       title: 'Synchroniser',
-          //       subtitle: 'Tout mettre à jour',
-          //       isPrimary: true,
-          //     ),
-          //   ],
-          // ),
-          Text('Comptes connectés',
-            style: GoogleFonts.outfit(
-                fontSize: context.titleFontSize,
-                fontWeight: FontWeight.bold,
-                color: _textDark)),
-        const SizedBox(height: 8),
-        Text(
-            'Connectez vos réseaux sociaux afin de publier directement depuis vos comptes après validation par l\'IA.',
-            style: GoogleFonts.inter(
-                fontSize: context.subtitleFontSize,
-                color: _textLight,
-                height: 1.6)),
+          ResponsivePageHeader(
+            title: 'Comptes connectés',
+            subtitle:
+                'Connectez vos réseaux sociaux afin de publier directement depuis vos comptes après validation par l\'IA.',
+            actions: [
+              _buildActionButton(
+                context,
+                icon: Icons.refresh_rounded,
+                title: 'Synchroniser',
+                subtitle: 'Tout mettre à jour',
+                isPrimary: true,
+                onTap: () { /* TODO: Implement synchronization logic */ },
+              ),
+            ],
+          ),
           SizedBox(height: context.sectionSpacing),
           _buildStatsRow(context),
           SizedBox(height: context.sectionSpacing),
@@ -66,13 +55,14 @@ class ConnectedAccountsScreen extends StatelessWidget {
     required String title,
     required String subtitle,
     bool isPrimary = false,
+    VoidCallback? onTap,
   }) {
     final isMobile = context.isMobile;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () {},
+        onTap: onTap,
         borderRadius: BorderRadius.circular(context.cardRadius),
         child: Ink(
           padding: EdgeInsets.all(isMobile ? 12 : 16),
@@ -180,6 +170,7 @@ class ConnectedAccountsScreen extends StatelessWidget {
           connectedPage: 'Page SocialWise',
           permissions: 'Publicer, Lire les Insights',
           connectedDate: '15 Janvier 2026',
+          onConnectDisconnect: () { /* TODO: Implement Facebook connect/disconnect logic */ },
         ),
         _PlatformCard(
           platform: 'Instagram',
@@ -190,6 +181,7 @@ class ConnectedAccountsScreen extends StatelessWidget {
           connectedPage: null,
           permissions: null,
           connectedDate: null,
+          onConnectDisconnect: () { /* TODO: Implement Instagram connect/disconnect logic */ },
         ),
         _PlatformCard(
           platform: 'TikTok',
@@ -200,6 +192,7 @@ class ConnectedAccountsScreen extends StatelessWidget {
           connectedPage: null,
           permissions: null,
           connectedDate: null,
+          onConnectDisconnect: () { /* TODO: Implement TikTok connect/disconnect logic */ },
         ),
       ],
     );
@@ -209,7 +202,7 @@ class ConnectedAccountsScreen extends StatelessWidget {
     return ResponsiveColumns(
       columns: [
         _PlatformStatusCard(),
-        _SyncCard(),
+        _SyncCard(onSyncNow: () { /* TODO: Implement sync now logic */ }),
       ],
     );
   }
@@ -310,6 +303,7 @@ class _PlatformCard extends StatelessWidget {
   final String? connectedPage;
   final String? permissions;
   final String? connectedDate;
+  final VoidCallback? onConnectDisconnect;
 
   const _PlatformCard({
     required this.platform,
@@ -320,6 +314,7 @@ class _PlatformCard extends StatelessWidget {
     required this.connectedPage,
     required this.permissions,
     required this.connectedDate,
+    this.onConnectDisconnect,
   });
 
   String get _statusLabel {
@@ -418,7 +413,7 @@ class _PlatformCard extends StatelessWidget {
             width: double.infinity,
             height: 44,
             child: ElevatedButton(
-              onPressed: () {},
+              onPressed: onConnectDisconnect,
               style: ElevatedButton.styleFrom(
                 backgroundColor:
                     status == PlatformStatus.connected ? Colors.red : _primary,
@@ -459,39 +454,44 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = context.isMobile;
     return _CardContainer(
-      padding: const EdgeInsets.all(20),
+      padding: context.cardPadding,
       radius: context.cardRadius,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(icon, color: color, size: 24),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                    color: color.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8)),
-                child: Text(subtitle,
-                    style: GoogleFonts.inter(
-                        fontSize: 10,
+                  color: color.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, color: color, size: isMobile ? 20 : 24),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(title,
+                    style: GoogleFonts.outfit(
+                        fontSize: isMobile ? 13 : 14,
                         fontWeight: FontWeight.w600,
-                        color: color)),
+                        color: _textDark)),
               ),
             ],
           ),
           const SizedBox(height: 16),
           Text(value,
               style: GoogleFonts.outfit(
-                  fontSize: 28,
+                  fontSize: isMobile ? 24 : 28,
                   fontWeight: FontWeight.bold,
                   color: _textDark)),
           const SizedBox(height: 4),
-          Text(title,
+          Text(subtitle,
               style: GoogleFonts.inter(
-                  fontSize: 12, color: _textLight)),
+                  fontSize: isMobile ? 11 : 12,
+                  color: _textLight)),
         ],
       ),
     );
@@ -596,7 +596,9 @@ class _StatusRow extends StatelessWidget {
 }
 
 class _SyncCard extends StatelessWidget {
-  const _SyncCard();
+  final VoidCallback? onSyncNow;
+
+  const _SyncCard({this.onSyncNow});
 
   @override
   Widget build(BuildContext context) {
@@ -626,7 +628,7 @@ class _SyncCard extends StatelessWidget {
             width: double.infinity,
             height: 44,
             child: ElevatedButton(
-              onPressed: () {},
+              onPressed: onSyncNow,
               style: ElevatedButton.styleFrom(
                 backgroundColor: _primary,
                 padding: const EdgeInsets.symmetric(vertical: 10),
@@ -753,6 +755,55 @@ class _infoRow extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                   color: _textDark)),
         ),
+      ],
+    );
+  }
+}
+
+// Placeholder for ResponsivePageHeader - assuming it exists in the core/utils/responsive.dart
+// If not, this would need to be implemented or replaced.
+class ResponsivePageHeader extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final List<Widget> actions;
+
+  const ResponsivePageHeader({
+    Key? key,
+    required this.title,
+    required this.subtitle,
+    this.actions = const [],
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: GoogleFonts.outfit(
+            fontSize: context.titleFontSize,
+            fontWeight: FontWeight.bold,
+            color: _textDark,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          subtitle,
+          style: GoogleFonts.inter(
+            fontSize: context.subtitleFontSize,
+            color: _textLight,
+            height: 1.6,
+          ),
+        ),
+        if (actions.isNotEmpty) ...[
+          SizedBox(height: context.sectionSpacing),
+          Wrap(
+            spacing: 16.0,
+            runSpacing: 16.0,
+            children: actions,
+          ),
+        ],
       ],
     );
   }

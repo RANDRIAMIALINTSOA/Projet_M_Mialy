@@ -30,20 +30,19 @@ class _UserspacevalideMainScreenState extends State<UserspacevalideMainScreen> {
     _NavItem(icon: Icons.smart_toy_rounded, label: 'Analyse IA', shortLabel: 'IA'),
     _NavItem(icon: Icons.create_rounded, label: 'Création', shortLabel: 'Créer'),
     _NavItem(icon: Icons.folder_rounded, label: 'Coffre', shortLabel: 'Coffre'),
-    _NavItem(icon: Icons.history_rounded, label: 'Historique', shortLabel: 'Hist.'),
-    _NavItem(icon: Icons.notifications_rounded, label: 'Notifications', shortLabel: 'Notif.'),
     _NavItem(icon: Icons.link_rounded, label: 'Comptes connectés', shortLabel: 'Comptes'),
     _NavItem(icon: Icons.person_rounded, label: 'Profil', shortLabel: 'Profil'),
+    //_NavItem(icon: Icons.notifications_rounded, label: 'Notifications', shortLabel: 'Notif.'),
   ];
 
   int get _currentIndex {
     if (widget.currentPath.startsWith('/userspacevalide/analyse-ia')) return 1;
     if (widget.currentPath.startsWith('/userspacevalide/creation')) return 2;
     if (widget.currentPath.startsWith('/userspacevalide/coffre')) return 3;
-    if (widget.currentPath.startsWith('/userspacevalide/historique')) return 4;
-    if (widget.currentPath.startsWith('/userspacevalide/notification')) return 5;
-    if (widget.currentPath.startsWith('/userspacevalide/connected-accounts')) return 6;
-    if (widget.currentPath.startsWith('/userspacevalide/profil')) return 7;
+    if (widget.currentPath.startsWith('/userspacevalide/connected-accounts')) return 4;
+    if (widget.currentPath.startsWith('/userspacevalide/profil')) return 5;
+    //if (widget.currentPath.startsWith('/userspacevalide/notification')) return 5;
+    //if (widget.currentPath.startsWith('/userspacevalide/profil')) return 6;
     return 0;
   }
 
@@ -52,10 +51,10 @@ class _UserspacevalideMainScreenState extends State<UserspacevalideMainScreen> {
     if (index == 1) context.go('/userspacevalide/analyse-ia');
     if (index == 2) context.go('/userspacevalide/creation');
     if (index == 3) context.go('/userspacevalide/coffre');
-    if (index == 4) context.go('/userspacevalide/historique');
-    if (index == 5) context.go('/userspacevalide/notification');
-    if (index == 6) context.go('/userspacevalide/connected-accounts');
-    if (index == 7) context.go('/userspacevalide/profil');
+    //if (index == 4) context.go('/userspacevalide/historique');
+    //if (index == 5) context.go('/userspacevalide/notification');
+    if (index == 4) context.go('/userspacevalide/connected-accounts');
+    if (index == 5) context.go('/userspacevalide/profil');
   }
 
   @override
@@ -233,7 +232,7 @@ class _UserspacevalideMainScreenState extends State<UserspacevalideMainScreen> {
               _buildIconButton(Icons.notifications_none_rounded, onTap: () => context.go('/userspacevalide/notification')),
               if (isDesktop) ...[
                 const SizedBox(width: 12),
-                _buildIconButton(Icons.settings_outlined),
+                _buildIconButton(Icons.history_rounded, onTap: () => context.go('/userspacevalide/historique')),
                 const SizedBox(width: 16),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
