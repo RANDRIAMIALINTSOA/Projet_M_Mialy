@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/custom_button.dart';
-import '../../../features/userspace/screens/user_main_screen.dart';
 
 class RegisterForm extends StatefulWidget {
   final VoidCallback onToggle;
@@ -203,129 +201,92 @@ class _RegisterFormState extends State<RegisterForm> {
 
   // ════════════════════════════  MOBILE  ════════════════════════════════════
   Widget _mobile() {
-    return Column(
-      children: [
-        SizedBox(
-          width: double.infinity,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400),
-            child: _mobileField(ctrl: _nameCtrl, hint: 'Nom complet',
-                icon: Icons.person_outline_rounded),
-          ),
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          width: double.infinity,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400),
-            child: _mobileField(ctrl: _emailCtrl, hint: 'Adresse Email',
-                icon: Icons.alternate_email_rounded),
-          ),
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          width: double.infinity,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400),
-            child: _mobileField(
-                ctrl: _passwordCtrl,
-                hint: 'Mot de passe',
-                icon: Icons.lock_outline_rounded,
-                isPassword: true,
-                obscure: _obscure,
-                onToggle: () => setState(() => _obscure = !_obscure)),
-          ),
-        ),
-        const SizedBox(height: 24),
-        SizedBox(
-          width: double.infinity,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400),
-            child: SizedBox(
-              height: 54,
-              child: CustomButton(text: "S'inscrire", onPressed: _register),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ── Name ──
+            _label('Nom complet'),
+            const SizedBox(height: 7),
+            _field(
+              ctrl: _nameCtrl,
+              hint: 'John Doe',
+              icon: Icons.person_outline_rounded,
             ),
-          ),
-        ),
-        const SizedBox(height: 32),
-        Row(children: [
-          const Expanded(child: Divider(color: Color(0xFFE5E5E5), thickness: 1)),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text("ou s'inscrire avec",
-                style: GoogleFonts.poppins(
-                    color: AppColors.textLight, fontSize: 12)),
-          ),
-          const Expanded(child: Divider(color: Color(0xFFE5E5E5), thickness: 1)),
-        ]),
-        const SizedBox(height: 24),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          _MobileSocialBtn(icon: Icons.g_mobiledata_rounded,
-              color: const Color(0xFFDB4437), onTap: () {}),
-          const SizedBox(width: 25),
-          _MobileSocialBtn(icon: Icons.facebook_rounded,
-              color: const Color(0xFF1877F2), onTap: () {}),
-        ]),
-        const SizedBox(height: 32),
-        GestureDetector(
-          onTap: widget.onToggle,
-          child: RichText(
-            textAlign: TextAlign.center,
-            text: TextSpan(
-              style: GoogleFonts.poppins(
-                  color: AppColors.textLight, fontSize: 14),
-              children: [
-                const TextSpan(text: "Déjà un compte ? "),
-                TextSpan(
-                    text: "Se connecter",
-                    style: GoogleFonts.poppins(
-                        color: AppColors.accentPurple,
-                        fontWeight: FontWeight.w600)),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+            const SizedBox(height: 16),
 
-  Widget _mobileField({
-    required TextEditingController ctrl,
-    required String hint,
-    required IconData icon,
-    bool isPassword = false,
-    bool obscure    = false,
-    VoidCallback? onToggle,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.scaffoldBackground.withOpacity(0.5),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.withOpacity(0.1)),
-      ),
-      child: TextField(
-        controller: ctrl,
-        obscureText: obscure,
-        style: GoogleFonts.poppins(fontSize: 14, color: AppColors.textDark),
-        decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: GoogleFonts.poppins(
-              color: AppColors.textLight.withOpacity(0.5)),
-          prefixIcon:
-              Icon(icon, color: AppColors.accentPurple, size: 20),
-          suffixIcon: isPassword
-              ? IconButton(
-                  icon: Icon(
-                    obscure ? Icons.visibility_off : Icons.visibility,
-                    color: AppColors.textLight,
-                    size: 18,
-                  ),
-                  onPressed: onToggle,
-                )
-              : null,
-          border: InputBorder.none,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+            // ── Email ──
+            _label('Adresse Email'),
+            const SizedBox(height: 7),
+            _field(
+              ctrl: _emailCtrl,
+              hint: 'exemple@email.com',
+              icon: Icons.alternate_email_rounded,
+            ),
+            const SizedBox(height: 16),
+
+            // ── Password ──
+            _label('Mot de passe'),
+            const SizedBox(height: 7),
+            _field(
+              ctrl: _passwordCtrl,
+              hint: '••••••••',
+              icon: Icons.lock_outline_rounded,
+              isPassword: true,
+              obscure: _obscure,
+              onToggle: () => setState(() => _obscure = !_obscure),
+            ),
+            const SizedBox(height: 24),
+
+            // ── Gradient button ──
+            _gradientButton(),
+            const SizedBox(height: 32),
+
+            // ── Divider ──
+            Row(children: [
+              const Expanded(child: Divider(color: Color(0xFFE5E5E5), thickness: 1)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text("ou s'inscrire avec",
+                    style: GoogleFonts.poppins(
+                        color: AppColors.textLight, fontSize: 12)),
+              ),
+              const Expanded(child: Divider(color: Color(0xFFE5E5E5), thickness: 1)),
+            ]),
+            const SizedBox(height: 24),
+
+            // ── Social buttons ──
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              _MobileSocialBtn(icon: Icons.g_mobiledata_rounded,
+                  color: const Color(0xFFDB4437), onTap: () {}),
+              const SizedBox(width: 25),
+              _MobileSocialBtn(icon: Icons.facebook_rounded,
+                  color: const Color(0xFF1877F2), onTap: () {}),
+            ]),
+            const SizedBox(height: 32),
+
+            // ── Footer toggle ──
+            GestureDetector(
+              onTap: widget.onToggle,
+              child: RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: GoogleFonts.poppins(
+                      color: AppColors.textLight, fontSize: 14),
+                  children: [
+                    const TextSpan(text: "Déjà un compte ? "),
+                    TextSpan(
+                        text: "Se connecter",
+                        style: GoogleFonts.poppins(
+                            color: AppColors.accentPurple,
+                            fontWeight: FontWeight.w600)),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -21,38 +21,9 @@ class UserDashboardScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ResponsivePageHeader(
-            title: 'Salut, Futur Expert',
-            subtitle:
-                'Bienvenue dans votre espace d\'apprentissage.\nContinuez vos modules pour atteindre l\'Espace Validé.',
-            actions: [
-              _buildQuickAction(
-                context,
-                icon: Icons.add_rounded,
-                title: 'Nouvelle note',
-                subtitle: 'Ajouter un rappel',
-                isPrimary: true,
-              ),
-              _buildQuickAction(
-                context,
-                icon: Icons.psychology_rounded,
-                title: 'Cyber-fraude',
-                subtitle: 'Module actuel',
-              ),
-              _buildQuickAction(
-                context,
-                icon: Icons.menu_book_rounded,
-                title: 'Fake News',
-                subtitle: 'Dernière leçon',
-              ),
-              _buildQuickAction(
-                context,
-                icon: Icons.balance_rounded,
-                title: 'Politiques',
-                subtitle: 'Règles & charte',
-              ),
-            ],
-          ),
+          _buildHeader(context),
+          SizedBox(height: context.sectionSpacing),
+          _buildQuickActions(context),
           SizedBox(height: context.sectionSpacing),
           if (isMobile)
             _buildMobileLayout(context)
@@ -136,6 +107,76 @@ class UserDashboardScreen extends StatelessWidget {
         ),
         _buildCalendarCard(context),
       ],
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Salut, Futur Expert',
+            style: GoogleFonts.outfit(
+                fontSize: context.titleFontSize,
+                fontWeight: FontWeight.bold,
+                color: _textDark)),
+        const SizedBox(height: 8),
+        Text(
+            'Bienvenue dans votre espace d\'apprentissage.\nContinuez vos modules pour atteindre l\'Espace Validé.',
+            style: GoogleFonts.inter(
+                fontSize: context.subtitleFontSize,
+                color: _textLight,
+                height: 1.6)),
+      ],
+    );
+  }
+
+  Widget _buildQuickActions(BuildContext context) {
+    final actions = [
+      _buildQuickAction(
+        context,
+        icon: Icons.add_rounded,
+        title: 'Nouvelle note',
+        subtitle: 'Ajouter un rappel',
+        isPrimary: true,
+      ),
+      _buildQuickAction(
+        context,
+        icon: Icons.psychology_rounded,
+        title: 'Cyber-fraude',
+        subtitle: 'Module actuel',
+      ),
+      _buildQuickAction(
+        context,
+        icon: Icons.menu_book_rounded,
+        title: 'Fake News',
+        subtitle: 'Dernière leçon',
+      ),
+      _buildQuickAction(
+        context,
+        icon: Icons.balance_rounded,
+        title: 'Politiques',
+        subtitle: 'Règles & charte',
+      ),
+    ];
+
+    if (context.isDesktop) {
+      return Row(
+        children: actions
+            .map((action) => Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: action,
+                  ),
+                ))
+            .toList(),
+      );
+    }
+
+    return ResponsiveSlideRow(
+      cardWidthMobile: 160,
+      cardWidthTablet: 200,
+      spacing: 12,
+      children: actions,
     );
   }
 

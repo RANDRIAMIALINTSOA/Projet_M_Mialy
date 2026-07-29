@@ -32,6 +32,7 @@ class _UserspacevalideMainScreenState extends State<UserspacevalideMainScreen> {
     _NavItem(icon: Icons.folder_rounded, label: 'Coffre', shortLabel: 'Coffre'),
     _NavItem(icon: Icons.history_rounded, label: 'Historique', shortLabel: 'Hist.'),
     _NavItem(icon: Icons.notifications_rounded, label: 'Notifications', shortLabel: 'Notif.'),
+    _NavItem(icon: Icons.link_rounded, label: 'Comptes connectés', shortLabel: 'Comptes'),
     _NavItem(icon: Icons.person_rounded, label: 'Profil', shortLabel: 'Profil'),
   ];
 
@@ -41,7 +42,8 @@ class _UserspacevalideMainScreenState extends State<UserspacevalideMainScreen> {
     if (widget.currentPath.startsWith('/userspacevalide/coffre')) return 3;
     if (widget.currentPath.startsWith('/userspacevalide/historique')) return 4;
     if (widget.currentPath.startsWith('/userspacevalide/notification')) return 5;
-    if (widget.currentPath.startsWith('/userspacevalide/profil')) return 6;
+    if (widget.currentPath.startsWith('/userspacevalide/connected-accounts')) return 6;
+    if (widget.currentPath.startsWith('/userspacevalide/profil')) return 7;
     return 0;
   }
 
@@ -52,7 +54,8 @@ class _UserspacevalideMainScreenState extends State<UserspacevalideMainScreen> {
     if (index == 3) context.go('/userspacevalide/coffre');
     if (index == 4) context.go('/userspacevalide/historique');
     if (index == 5) context.go('/userspacevalide/notification');
-    if (index == 6) context.go('/userspacevalide/profil');
+    if (index == 6) context.go('/userspacevalide/connected-accounts');
+    if (index == 7) context.go('/userspacevalide/profil');
   }
 
   @override

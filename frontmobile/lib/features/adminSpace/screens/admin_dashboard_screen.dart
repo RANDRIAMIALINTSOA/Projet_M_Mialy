@@ -20,20 +20,14 @@ class AdminDashboardScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ResponsivePageHeader(
-            title: 'Vue d\'ensemble de la Plateforme',
-            subtitle: 'Surveillance en temps réel des métriques clés.\nDernière mise à jour: Il y a 2 minutes',
-            actions: [
-              _buildActionCard(Icons.refresh_rounded, 'Actualiser', true),
-              _buildActionCard(Icons.file_download_rounded, 'Exporter', false),
-              _buildActionCard(Icons.schedule_rounded, 'Planifier', false),
-            ],
-          ),
-          SizedBox(height: context.isMobile ? 24 : 40),
-          ResponsiveGrid(
-            mobileColumns: 1,
-            tabletColumns: 2,
-            desktopColumns: 4,
+          _buildHeader(context),
+          SizedBox(height: context.sectionSpacing),
+          _buildQuickActions(context),
+          SizedBox(height: context.sectionSpacing),
+          SizedBox(height: context.isMobile ? 24 : 36),
+          ResponsiveSlideRow(
+            cardWidthMobile: 220,
+            cardWidthTablet: 250,
             children: [
               _KPICard(title: 'Utilisateurs Actifs', value: '1,248', subtitle: '+12% ce mois', icon: Icons.people_rounded, color: Colors.blue, progress: 0.78),
               _KPICard(title: 'Analyses IA', value: '8,542', subtitle: '+24% ce mois', icon: Icons.auto_awesome, color: _primary, progress: 0.65),
@@ -72,10 +66,58 @@ class AdminDashboardScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildHeader(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Vue d\'ensemble de la Plateforme',
+            style: GoogleFonts.outfit(
+                fontSize: context.titleFontSize,
+                fontWeight: FontWeight.bold,
+                color: _textDark)),
+        const SizedBox(height: 8),
+        Text(
+            'Surveillance en temps réel des métriques clés.\nDernière mise à jour: Il y a 2 minutes',
+            style: GoogleFonts.inter(
+                fontSize: context.subtitleFontSize,
+                color: _textLight,
+                height: 1.6)),
+      ],
+    );
+  }
+
+  Widget _buildQuickActions(BuildContext context) {
+    final actions = [
+      _buildActionCard(Icons.refresh_rounded, 'Actualiser', true),
+      _buildActionCard(Icons.file_download_rounded, 'Exporter', false),
+      _buildActionCard(Icons.schedule_rounded, 'Planifier', false),
+    ];
+
+    if (context.isDesktop) {
+      return Row(
+        children: actions
+            .map((action) => Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: action,
+                  ),
+                ))
+            .toList(),
+      );
+    }
+
+    return ResponsiveSlideRow(
+      cardWidthMobile: 160,
+      cardWidthTablet: 200,
+      spacing: 12,
+      children: actions,
+    );
+  }
+
   Widget _buildActionCard(IconData icon, String text, bool isPrimary) {
     return Container(
-      height: 80,
-      padding: const EdgeInsets.all(16),
+      height: 64,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: isPrimary ? _primary : Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -87,7 +129,14 @@ class AdminDashboardScreen extends StatelessWidget {
           children: [
             Icon(icon, color: isPrimary ? Colors.white : _primary, size: 20),
             const SizedBox(width: 8),
-            Text(text, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: isPrimary ? Colors.white : _textDark)),
+            Flexible(
+              child: Text(
+                text,
+                style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: isPrimary ? Colors.white : _textDark),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+              ),
+            ),
           ],
         ),
       ),

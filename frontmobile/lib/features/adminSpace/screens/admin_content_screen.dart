@@ -15,100 +15,24 @@ class AdminContentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = context.isDesktop;
     final isMobile = context.isMobile;
+    final isTablet = context.isTablet;
     
     return SingleChildScrollView(
       padding: context.pagePadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header section
-          ResponsiveRowColumn(
-            columnCrossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                flex: 2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Gestion du Contenu Éducatif',
-                      style: GoogleFonts.outfit(
-                        fontSize: isMobile ? 24 : 32,
-                        fontWeight: FontWeight.bold,
-                        color: _textDark,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      '6 modules actifs • 42 leçons • 18 quiz\nTaux de complétion moyen: 78%',
-                      style: GoogleFonts.inter(
-                        fontSize: isMobile ? 13 : 16,
-                        color: _textLight,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(width: isMobile ? 0 : 20),
-              // Header actions
-              Expanded(
-                flex: 3,
-                child: isMobile
-                    ? Column(
-                        children: [
-                          InkWell(
-                            onTap: () => context.push('/adminspace/content/create-module'),
-                            child: _buildActionCard(Icons.add_rounded, 'Créer Module', true)
-                          ),
-                          const SizedBox(height: 12),
-                          InkWell(
-                            onTap: () => context.push('/adminspace/content/media'),
-                            child: _buildActionCard(Icons.video_library_rounded, 'Média', false)
-                          ),
-                          const SizedBox(height: 12),
-                          InkWell(
-                            onTap: () => context.push('/adminspace/content/quiz'),
-                            child: _buildActionCard(Icons.quiz_rounded, 'Quiz', false)
-                          ),
-                        ],
-                      )
-                    : Row(
-                        children: [
-                          Expanded(
-                            child: InkWell(
-                              onTap: () => context.push('/adminspace/content/create-module'),
-                              child: _buildActionCard(Icons.add_rounded, 'Créer Module', true)
-                            )
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: InkWell(
-                              onTap: () => context.push('/adminspace/content/media'),
-                              child: _buildActionCard(Icons.video_library_rounded, 'Média', false)
-                            )
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: InkWell(
-                              onTap: () => context.push('/adminspace/content/quiz'),
-                              child: _buildActionCard(Icons.quiz_rounded, 'Quiz', false)
-                            )
-                          ),
-                        ],
-                      ),
-              ),
-            ],
-          ),
-          SizedBox(height: isMobile ? 24 : 40),
+          _buildHeader(context),
+          SizedBox(height: context.sectionSpacing),
+          _buildQuickActions(context),
+          SizedBox(height: context.sectionSpacing),
           
-          // Content Stats Row
-          ResponsiveGrid(
-            mobileColumns: 2,
-            tabletColumns: 4,
-            desktopColumns: 4,
-            spacing: 16,
+          // Content Stats Row - Cartes en Slide horizontal sur Mobile/Tablette
+          ResponsiveSlideRow(
+            cardWidthMobile: 220,
+            cardWidthTablet: 260,
             children: [
               _ContentStatCard(title: 'Modules', value: '6', subtitle: '5 publiés', icon: Icons.library_books_rounded, color: _primary),
               _ContentStatCard(title: 'Leçons', value: '42', subtitle: '38 actives', icon: Icons.menu_book_rounded, color: Colors.blue),
@@ -119,29 +43,34 @@ class AdminContentScreen extends StatelessWidget {
           const SizedBox(height: 24),
           
           // Main content grid
-          ResponsiveRowColumn(
-            columnCrossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Left Column (Categories & Drafts)
-              Expanded(
-                flex: 3,
-                child: Column(
-                  children: [
-                    _buildCategoriesCard(),
-                    SizedBox(height: isMobile ? 16 : 20),
-                    _buildDraftsCard(),
-                  ],
+          if (!isDesktop) ...[  
+            _buildCategoriesCard(),
+            const SizedBox(height: 16),
+            _buildDraftsCard(),
+            const SizedBox(height: 16),
+            _buildModulesGridCard(isMobile, isTablet),
+          ] else ...[  
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: Column(
+                    children: [
+                      _buildCategoriesCard(),
+                      const SizedBox(height: 20),
+                      _buildDraftsCard(),
+                    ],
+                  ),
                 ),
-              ),
-              SizedBox(width: isMobile ? 0 : 20),
-              
-              // Right Column (Modules Grid)
-              Expanded(
-                flex: 7,
-                child: _buildModulesGridCard(isMobile),
-              ),
-            ],
-          ),
+                const SizedBox(width: 20),
+                Expanded(
+                  flex: 7,
+                  child: _buildModulesGridCard(false, false),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -149,8 +78,8 @@ class AdminContentScreen extends StatelessWidget {
 
   Widget _buildActionCard(IconData icon, String text, bool isPrimary) {
     return Container(
-      height: 80,
-      padding: const EdgeInsets.all(16),
+      height: 64,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: isPrimary ? _primary : Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -162,10 +91,58 @@ class AdminContentScreen extends StatelessWidget {
           children: [
             Icon(icon, color: isPrimary ? Colors.white : _primary, size: 20),
             const SizedBox(width: 8),
-            Text(text, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: isPrimary ? Colors.white : _textDark)),
+            Flexible(
+              child: Text(
+                text,
+                style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: isPrimary ? Colors.white : _textDark),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+              ),
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    final isMobile = context.isMobile;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Gestion du Contenu Éducatif',
+          style: GoogleFonts.outfit(fontSize: isMobile ? 24 : 28, fontWeight: FontWeight.bold, color: _textDark),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '6 modules actifs • 42 leçons • 18 quiz\nTaux de complétion moyen: 78%',
+          style: GoogleFonts.inter(fontSize: 13, color: _textLight, height: 1.5),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuickActions(BuildContext context) {
+    final double cardWidth = context.isMobile ? 160.0 : 180.0;
+    return ResponsiveSlideRow(
+      cardWidthMobile: cardWidth,
+      cardWidthTablet: cardWidth,
+      spacing: 12,
+      children: [
+        InkWell(
+          onTap: () => context.push('/adminspace/content/create-module'),
+          child: _buildActionCard(Icons.add_rounded, 'Créer Module', true),
+        ),
+        InkWell(
+          onTap: () => context.push('/adminspace/content/media'),
+          child: _buildActionCard(Icons.video_library_rounded, 'Média', false),
+        ),
+        InkWell(
+          onTap: () => context.push('/adminspace/content/quiz'),
+          child: _buildActionCard(Icons.quiz_rounded, 'Quiz', false),
+        ),
+      ],
     );
   }
 
@@ -334,7 +311,7 @@ class AdminContentScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildModulesGridCard(bool isMobile) {
+  Widget _buildModulesGridCard(bool isMobile, bool isTablet) {
     return Container(
       padding: EdgeInsets.all(isMobile ? 16 : 24),
       decoration: BoxDecoration(
@@ -345,30 +322,37 @@ class AdminContentScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ResponsiveRowColumn(
-            columnCrossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text('Modules Publiés', style: GoogleFonts.outfit(fontSize: isMobile ? 16 : 18, fontWeight: FontWeight.bold, color: _textDark)),
-              ),
-              SizedBox(width: isMobile ? 0 : 12),
-              Row(
-                children: [
-                  _GridAction(icon: Icons.grid_view_rounded, label: 'Grille'),
-                  const SizedBox(width: 8),
-                  _GridAction(icon: Icons.list_rounded, label: 'Liste'),
-                ],
-              ),
-            ],
-          ),
+          if (isMobile) ...[
+            Text('Modules Publiés', style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.bold, color: _textDark)),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                _GridAction(icon: Icons.grid_view_rounded, label: 'Grille'),
+                const SizedBox(width: 8),
+                _GridAction(icon: Icons.list_rounded, label: 'Liste'),
+              ],
+            ),
+          ] else ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Text('Modules Publiés', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
+                ),
+                const SizedBox(width: 12),
+                _GridAction(icon: Icons.grid_view_rounded, label: 'Grille'),
+                const SizedBox(width: 8),
+                _GridAction(icon: Icons.list_rounded, label: 'Liste'),
+              ],
+            ),
+          ],
           SizedBox(height: isMobile ? 16 : 20),
           GridView.count(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: isMobile ? 1 : 2,
+            crossAxisCount: isMobile ? 1 : (isTablet ? 1 : 2),
             mainAxisSpacing: 16,
             crossAxisSpacing: 16,
-            childAspectRatio: isMobile ? 2.5 : 1.45,
+            childAspectRatio: isMobile ? 1.6 : (isTablet ? 2.1 : 1.25),
             children: [
               _ModuleCard(
                 title: 'Cyber-Sécurité',

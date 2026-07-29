@@ -115,7 +115,7 @@ class _ModuleCardState extends State<_ModuleCard> with SingleTickerProviderState
               image: AssetImage(widget.module.imagePath),
               fit: BoxFit.cover,
               colorFilter: ColorFilter.mode(
-                Colors.white.withOpacity(widget.isLocked ? 0.95 : 0.6),
+                Colors.white.withOpacity(widget.isLocked ? 0.95 : 0.5),
                 BlendMode.lighten,
               ),
             ),

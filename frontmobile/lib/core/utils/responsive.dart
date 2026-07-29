@@ -176,22 +176,95 @@ class ResponsivePageHeader extends StatelessWidget {
 
     if (context.isMobile || context.isTablet) {
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           titleWidget,
           SizedBox(height: context.isMobile ? 16 : 20),
-          actionsGrid,
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              children: actions!
+                  .map((action) => Padding(
+                        padding: const EdgeInsets.only(right: 12),
+                        child: SizedBox(
+                          width: context.isMobile ? 160 : 200,
+                          child: action,
+                        ),
+                      ))
+                  .toList(),
+            ),
+          ),
         ],
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        titleWidget,
-        const SizedBox(height: 24),
-        actionsGrid,
+        Expanded(flex: 2, child: titleWidget),
+        const SizedBox(width: 20),
+        Expanded(
+          flex: 3,
+          child: Row(
+            children: actions!
+                .map((action) => Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: action,
+                      ),
+                    ))
+                .toList(),
+          ),
+        ),
       ],
+    );
+  }
+}
+
+/// Permet d'afficher des cartes en slide (défilement horizontal) sur mobile/tablette,
+/// et en grille/row sur desktop.
+class ResponsiveSlideRow extends StatelessWidget {
+  final List<Widget> children;
+  final double cardWidthMobile;
+  final double cardWidthTablet;
+  final double spacing;
+
+  const ResponsiveSlideRow({
+    super.key,
+    required this.children,
+    this.cardWidthMobile = 240,
+    this.cardWidthTablet = 280,
+    this.spacing = 16,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (!context.isDesktop) {
+      final cardWidth = context.isMobile ? cardWidthMobile : cardWidthTablet;
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        clipBehavior: Clip.none,
+        child: Row(
+          children: children
+              .map((child) => Container(
+                    width: cardWidth,
+                    margin: EdgeInsets.only(right: spacing),
+                    child: child,
+                  ))
+              .toList(),
+        ),
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children
+          .map((child) => Expanded(child: child))
+          .expand((w) => [w, SizedBox(width: spacing)])
+          .toList()
+        ..removeLast(),
     );
   }
 }

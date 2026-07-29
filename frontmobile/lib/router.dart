@@ -16,6 +16,7 @@ import 'features/userspace/screens/education/views/proof_vault_view.dart';
 import 'features/userspace/screens/education/views/ai_analyzer_view.dart';
 import 'features/userspacevalide/screens/userspacevalide_main_screen.dart';
 import 'features/userspacevalide/screens/user_dashboard_screen.dart' as validated_space;
+import 'features/userspacevalide/screens/connected_accounts/connected_accounts_screen.dart';
 import 'features/userspacevalide/screens/creation/creation_screen.dart';
 import 'features/userspacevalide/screens/coffre/user_vault_screen.dart';
 import 'features/userspacevalide/screens/coffre/add_proof_screen.dart';
@@ -188,6 +189,13 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const UserspacevalideMainScreen(
         child: ValidNotificationScreen(),
         currentPath: '/userspacevalide/notification',
+      ),
+    ),
+    GoRoute(
+      path: '/userspacevalide/connected-accounts',
+      builder: (context, state) => const UserspacevalideMainScreen(
+        child: ConnectedAccountsScreen(),
+        currentPath: '/userspacevalide/connected-accounts',
       ),
     ),
     GoRoute(

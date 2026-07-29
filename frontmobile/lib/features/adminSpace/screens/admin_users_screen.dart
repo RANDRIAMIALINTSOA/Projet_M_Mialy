@@ -4,37 +4,27 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive.dart';
 
 const _primary = AppColors.sidebarTop;
-const _primaryLight = AppColors.sidebarBottom;
 const _textDark = AppColors.textDark;
 const _textLight = AppColors.textLight;
-const _bgColor = AppColors.scaffoldBackground;
 
 class AdminUsersScreen extends StatelessWidget {
   const AdminUsersScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = context.isMobile;
     
     return SingleChildScrollView(
       padding: context.pagePadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ResponsivePageHeader(
-            title: 'Gestion des Utilisateurs',
-            subtitle: 'Administrateur: 1,248 utilisateurs enregistrés\n15 nouveaux inscrits aujourd\'hui',
-            actions: [
-              _buildActionCard(Icons.person_add_rounded, 'Inviter', true),
-              _buildActionCard(Icons.file_upload_rounded, 'Importer CSV', false),
-              _buildActionCard(Icons.filter_list_rounded, 'Filtres', false),
-            ],
-          ),
-          SizedBox(height: isMobile ? 24 : 40),
-          ResponsiveGrid(
-            mobileColumns: 1,
-            tabletColumns: 2,
-            desktopColumns: 4,
+          _buildHeader(context),
+          SizedBox(height: context.sectionSpacing),
+          _buildQuickActions(context),
+          SizedBox(height: context.sectionSpacing),
+          ResponsiveSlideRow(
+            cardWidthMobile: 220,
+            cardWidthTablet: 250,
             children: [
               _UserStatCard(title: 'Total Utilisateurs', value: '1,248', change: '+12%', icon: Icons.people_rounded, color: Colors.blue),
               _UserStatCard(title: 'Actifs', value: '892', change: '+8%', icon: Icons.check_circle_rounded, color: Colors.green),
@@ -58,10 +48,42 @@ class AdminUsersScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildHeader(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Gestion des Utilisateurs',
+            style: GoogleFonts.outfit(
+                fontSize: context.titleFontSize,
+                fontWeight: FontWeight.bold,
+                color: _textDark)),
+        const SizedBox(height: 8),
+        Text('Administrateur: 1,248 utilisateurs enregistrés\n15 nouveaux inscrits aujourd\'hui',
+            style: GoogleFonts.inter(
+                fontSize: context.subtitleFontSize,
+                color: _textLight,
+                height: 1.6)),
+      ],
+    );
+  }
+
+  Widget _buildQuickActions(BuildContext context) {
+    return ResponsiveSlideRow(
+      cardWidthMobile: 160,
+      cardWidthTablet: 180,
+      spacing: 12,
+      children: [
+        _buildActionCard(Icons.person_add_rounded, 'Inviter', true),
+        _buildActionCard(Icons.file_upload_rounded, 'Importer CSV', false),
+        _buildActionCard(Icons.filter_list_rounded, 'Filtres', false),
+      ],
+    );
+  }
+
   Widget _buildActionCard(IconData icon, String text, bool isPrimary) {
     return Container(
-      height: 80,
-      padding: const EdgeInsets.all(16),
+      height: 64,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: isPrimary ? _primary : Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -73,7 +95,14 @@ class AdminUsersScreen extends StatelessWidget {
           children: [
             Icon(icon, color: isPrimary ? Colors.white : _primary, size: 20),
             const SizedBox(width: 8),
-            Text(text, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: isPrimary ? Colors.white : _textDark)),
+            Flexible(
+              child: Text(
+                text,
+                style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: isPrimary ? Colors.white : _textDark),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+              ),
+            ),
           ],
         ),
       ),
@@ -82,7 +111,7 @@ class AdminUsersScreen extends StatelessWidget {
 
   Widget _UserStatCard({required String title, required String value, required String change, required IconData icon, required Color color}) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -91,24 +120,26 @@ class AdminUsersScreen extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
-            child: Icon(icon, color: color, size: 24),
+            child: Icon(icon, color: color, size: 22),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(value, style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.bold, color: _textDark)),
-                Text(title, style: GoogleFonts.inter(fontSize: 12, color: _textLight)),
+                Text(value, style: GoogleFonts.outfit(fontSize: 22, fontWeight: FontWeight.bold, color: _textDark)),
+                Text(title, style: GoogleFonts.inter(fontSize: 11, color: _textLight), overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
+          const SizedBox(width: 6),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
             decoration: BoxDecoration(color: change.startsWith('+') ? Colors.green.withOpacity(0.1) : Colors.red.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
-            child: Text(change, style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600, color: change.startsWith('+') ? Colors.green : Colors.red)),
+            child: Text(change, style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.w600, color: change.startsWith('+') ? Colors.green : Colors.red)),
           ),
         ],
       ),
@@ -274,71 +305,88 @@ class AdminUsersScreen extends StatelessWidget {
     );
   }
 
+  // Largeurs fixes des colonnes pour le tableau (évite Expanded dans scroll infini)
+  // Note: Border.all() ajoute 2px au rendu, donc les colonnes = 728 (contrainte observée)
+  static const double _colUser = 160;
+  static const double _colEmail = 168; // 170 - 2px (border compensation)
+  static const double _colStatus = 100;
+  static const double _colRole = 100;
+  static const double _colDate = 110;
+  static const double _colActions = 90;
+  // _tableWidth = somme colonnes (728) + padding horizontal (32) + border (2) = 762
+  static const double _tableWidth =
+      _colUser + _colEmail + _colStatus + _colRole + _colDate + _colActions + 34;
+
   Widget _buildUsersTableCard(BuildContext context) {
-    final tableContent = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        context.isMobile
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    final isMobile = context.isMobile;
+
+    // En-tête avec titre + actions — s'adapte selon mobile/desktop
+    final tableHeader = isMobile
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Utilisateurs (1,248)',
+                  style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  Text('Utilisateurs (1,248)', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _TableAction(icon: Icons.refresh_rounded, label: 'Actualiser'),
-                      _TableAction(icon: Icons.download_rounded, label: 'Exporter'),
-                    ],
-                  ),
-                ],
-              )
-            : Row(
-                children: [
-                  Expanded(
-                    child: Text('Utilisateurs (1,248)', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
-                  ),
-                  const SizedBox(width: 12),
-                  Row(
-                    children: [
-                      _TableAction(icon: Icons.refresh_rounded, label: 'Actualiser'),
-                      const SizedBox(width: 8),
-                      _TableAction(icon: Icons.download_rounded, label: 'Exporter'),
-                    ],
-                  ),
+                  _TableAction(icon: Icons.refresh_rounded, label: 'Actualiser'),
+                  _TableAction(icon: Icons.download_rounded, label: 'Exporter'),
                 ],
               ),
-        const SizedBox(height: 20),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(12)),
-          child: Row(
-            children: [
-              _TableHeader('Utilisateur', flex: 3),
-              _TableHeader('Email', flex: 3),
-              _TableHeader('Statut', flex: 2),
-              _TableHeader('Rôle', flex: 2),
-              _TableHeader('Inscription', flex: 2),
-              _TableHeader('Actions', flex: 2),
             ],
+          )
+        : Row(
+            children: [
+              Expanded(
+                child: Text('Utilisateurs (1,248)',
+                    style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: _textDark)),
+              ),
+              const SizedBox(width: 12),
+              _TableAction(icon: Icons.refresh_rounded, label: 'Actualiser'),
+              const SizedBox(width: 8),
+              _TableAction(icon: Icons.download_rounded, label: 'Exporter'),
+            ],
+          );
+
+    // Contenu du tableau à largeur fixe (compatible scroll horizontal)
+    final tableRows = SizedBox(
+      width: _tableWidth,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(12)),
+            child: Row(
+              children: [
+                _TableHeaderFixed('Utilisateur', width: _colUser),
+                _TableHeaderFixed('Email', width: _colEmail),
+                _TableHeaderFixed('Statut', width: _colStatus),
+                _TableHeaderFixed('Rôle', width: _colRole),
+                _TableHeaderFixed('Inscription', width: _colDate),
+                _TableHeaderFixed('Actions', width: _colActions),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        _UserTableRow(name: 'Marc Dupont', email: 'marc.dupont@email.com', status: 'Actif', statusColor: Colors.green, role: 'Utilisateur', joined: '15 Jan 2026'),
-        const SizedBox(height: 8),
-        _UserTableRow(name: 'Sophie Martin', email: 'sophie.m@email.com', status: 'Actif', statusColor: Colors.green, role: 'Admin', joined: '12 Jan 2026'),
-        const SizedBox(height: 8),
-        _UserTableRow(name: 'Jean Durand', email: 'jean.d@email.com', status: 'En attente', statusColor: Colors.teal, role: 'Utilisateur', joined: '10 Jan 2026'),
-        const SizedBox(height: 8),
-        _UserTableRow(name: 'Marie Leroy', email: 'marie.l@email.com', status: 'Actif', statusColor: Colors.green, role: 'Modérateur', joined: '08 Jan 2026'),
-        const SizedBox(height: 8),
-        _UserTableRow(name: 'Pierre Bernard', email: 'pierre.b@email.com', status: 'Suspendu', statusColor: Colors.red, role: 'Utilisateur', joined: '05 Jan 2026'),
-        const SizedBox(height: 8),
-        _UserTableRow(name: 'Claire Dubois', email: 'claire.d@email.com', status: 'Actif', statusColor: Colors.green, role: 'Utilisateur', joined: '03 Jan 2026'),
-        const SizedBox(height: 8),
-        _UserTableRow(name: 'Luc Moreau', email: 'luc.m@email.com', status: 'En attente', statusColor: Colors.teal, role: 'Utilisateur', joined: '01 Jan 2026'),
-      ],
+          const SizedBox(height: 12),
+          _UserTableRow(name: 'Marc Dupont', email: 'marc.dupont@email.com', status: 'Actif', statusColor: Colors.green, role: 'Utilisateur', joined: '15 Jan 2026'),
+          const SizedBox(height: 8),
+          _UserTableRow(name: 'Sophie Martin', email: 'sophie.m@email.com', status: 'Actif', statusColor: Colors.green, role: 'Admin', joined: '12 Jan 2026'),
+          const SizedBox(height: 8),
+          _UserTableRow(name: 'Jean Durand', email: 'jean.d@email.com', status: 'En attente', statusColor: Colors.teal, role: 'Utilisateur', joined: '10 Jan 2026'),
+          const SizedBox(height: 8),
+          _UserTableRow(name: 'Marie Leroy', email: 'marie.l@email.com', status: 'Actif', statusColor: Colors.green, role: 'Modérateur', joined: '08 Jan 2026'),
+          const SizedBox(height: 8),
+          _UserTableRow(name: 'Pierre Bernard', email: 'pierre.b@email.com', status: 'Suspendu', statusColor: Colors.red, role: 'Utilisateur', joined: '05 Jan 2026'),
+          const SizedBox(height: 8),
+          _UserTableRow(name: 'Claire Dubois', email: 'claire.d@email.com', status: 'Actif', statusColor: Colors.green, role: 'Utilisateur', joined: '03 Jan 2026'),
+          const SizedBox(height: 8),
+          _UserTableRow(name: 'Luc Moreau', email: 'luc.m@email.com', status: 'En attente', statusColor: Colors.teal, role: 'Utilisateur', joined: '01 Jan 2026'),
+        ],
+      ),
     );
 
     return Container(
@@ -348,14 +396,30 @@ class AdminUsersScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: Colors.grey.withOpacity(0.15)),
       ),
-      child: ResponsiveHorizontalScroll(child: tableContent),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          tableHeader,
+          const SizedBox(height: 20),
+          // Sur mobile: scroll horizontal pour voir toutes les colonnes
+          if (isMobile)
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: tableRows,
+            )
+          else
+            tableRows,
+        ],
+      ),
     );
   }
 
-  Widget _TableHeader(String text, {required int flex}) {
-    return Expanded(
-      flex: flex,
-      child: Text(text, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: _textDark)),
+
+  // Nouvelle méthode avec largeur fixe pour le scroll horizontal mobile
+  Widget _TableHeaderFixed(String text, {required double width}) {
+    return SizedBox(
+      width: width,
+      child: Text(text, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: _textDark), overflow: TextOverflow.ellipsis),
     );
   }
 
@@ -383,8 +447,9 @@ class AdminUsersScreen extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(
-            flex: 3,
+          // Colonne Utilisateur — largeur fixe
+          SizedBox(
+            width: _colUser,
             child: Row(
               children: [
                 CircleAvatar(
@@ -392,26 +457,40 @@ class AdminUsersScreen extends StatelessWidget {
                   backgroundColor: statusColor.withOpacity(0.1),
                   child: Icon(Icons.person_rounded, color: statusColor, size: 16),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(name, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: _textDark), overflow: TextOverflow.ellipsis),
                 ),
               ],
             ),
           ),
-          Expanded(flex: 3, child: Text(email, style: GoogleFonts.inter(fontSize: 12, color: _textLight), overflow: TextOverflow.ellipsis)),
-          Expanded(
-            flex: 2,
+          // Colonne Email
+          SizedBox(
+            width: _colEmail,
+            child: Text(email, style: GoogleFonts.inter(fontSize: 12, color: _textLight), overflow: TextOverflow.ellipsis),
+          ),
+          // Colonne Statut
+          SizedBox(
+            width: _colStatus,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(color: statusColor.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
-              child: Text(status, style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600, color: statusColor)),
+              child: Text(status, style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600, color: statusColor), overflow: TextOverflow.ellipsis),
             ),
           ),
-          Expanded(flex: 2, child: Text(role, style: GoogleFonts.inter(fontSize: 12, color: _textDark))),
-          Expanded(flex: 2, child: Text(joined, style: GoogleFonts.inter(fontSize: 12, color: _textLight))),
-          Expanded(
-            flex: 2,
+          // Colonne Rôle
+          SizedBox(
+            width: _colRole,
+            child: Text(role, style: GoogleFonts.inter(fontSize: 12, color: _textDark), overflow: TextOverflow.ellipsis),
+          ),
+          // Colonne Inscription
+          SizedBox(
+            width: _colDate,
+            child: Text(joined, style: GoogleFonts.inter(fontSize: 12, color: _textLight), overflow: TextOverflow.ellipsis),
+          ),
+          // Colonne Actions
+          SizedBox(
+            width: _colActions,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

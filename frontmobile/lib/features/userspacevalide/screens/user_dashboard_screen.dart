@@ -19,17 +19,10 @@ class UserDashboardScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ResponsivePageHeader(
-            title: 'Salut, Utilisateur Validé',
-            subtitle:
-                'Bienvenue dans votre espace sécurisé.\nCréez, analysez et protégez votre contenu en toute confiance.',
-            actions: [
-              _buildQuickAction(context, Icons.add_moderator_rounded, 'Analyse', 'Nouvelle analyse', isPrimary: true),
-              _buildQuickAction(context, Icons.security_rounded, 'Coffre', 'Preuves sécurisées'),
-              _buildQuickAction(context, Icons.history_rounded, 'Historique', 'Activité récente'),
-              _buildQuickAction(context, Icons.notifications_rounded, 'Alertes', 'Notifications'),
-            ],
-          ),
+          _buildHeader(context),
+          SizedBox(height: context.sectionSpacing),
+          _buildQuickActions(context),
+          SizedBox(height: context.sectionSpacing),
           SizedBox(height: context.sectionSpacing),
           if (context.isMobile)
             _buildMobileLayout(context)
@@ -65,6 +58,55 @@ class UserDashboardScreen extends StatelessWidget {
         const SizedBox(height: 12),
         _buildRecentActivityCard(),
       ],
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Salut, Utilisateur Validé',
+            style: GoogleFonts.outfit(
+                fontSize: context.titleFontSize,
+                fontWeight: FontWeight.bold,
+                color: _textDark)),
+        const SizedBox(height: 8),
+        Text(
+            'Bienvenue dans votre espace sécurisé.\nCréez, analysez et protégez votre contenu en toute confiance.',
+            style: GoogleFonts.inter(
+                fontSize: context.subtitleFontSize,
+                color: _textLight,
+                height: 1.6)),
+      ],
+    );
+  }
+
+  Widget _buildQuickActions(BuildContext context) {
+    final actions = [
+      _buildQuickAction(context, Icons.add_moderator_rounded, 'Analyse', 'Nouvelle analyse', isPrimary: true),
+      _buildQuickAction(context, Icons.security_rounded, 'Coffre', 'Preuves sécurisées'),
+      _buildQuickAction(context, Icons.history_rounded, 'Historique', 'Activité récente'),
+      _buildQuickAction(context, Icons.notifications_rounded, 'Alertes', 'Notifications'),
+    ];
+
+    if (context.isDesktop) {
+      return Row(
+        children: actions
+            .map((action) => Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: action,
+                  ),
+                ))
+            .toList(),
+      );
+    }
+
+    return ResponsiveSlideRow(
+      cardWidthMobile: 160,
+      cardWidthTablet: 200,
+      spacing: 12,
+      children: actions,
     );
   }
 
